@@ -1,0 +1,5290 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<title>NIGHT BEAT 🦉🐍</title>
+<style>
+:root{--ink:#f4f3ef;--muted:rgba(244,243,239,.68);--glass:rgba(228,230,229,.16);--glass2:rgba(228,230,229,.24);--line:rgba(255,255,255,.28);--shadow:0 24px 70px rgba(0,0,0,.34);--accent:#e5e8e4;--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101114;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{color:inherit}#app{position:relative;width:100%;height:100%;min-height:100dvh;overflow:hidden;background:#101114;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#worldCanvas{z-index:0}#fxCanvas{z-index:2;pointer-events:none}.vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 34%,rgba(0,0,0,.22) 100%),linear-gradient(180deg,rgba(0,0,0,.18),transparent 25%,transparent 72%,rgba(0,0,0,.32))}
+.screen{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px);transition:opacity .55s ease,visibility .55s ease}.screen.hidden{opacity:0;visibility:hidden;pointer-events:none}.glass{background:linear-gradient(135deg,rgba(235,238,235,.22),rgba(189,195,193,.12) 48%,rgba(235,238,235,.16));border:1px solid rgba(255,255,255,.3);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(0,0,0,.12);backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%)}
+.menu-card{width:min(1060px,100%);max-height:min(94dvh,940px);overflow:auto;border-radius:28px;padding:clamp(20px,3vw,36px);position:relative;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}.menu-card:before,.result-card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.16),transparent 24%,transparent 74%,rgba(255,255,255,.08));opacity:.8}.brand-row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:8px}.brand{margin:0;font-size:clamp(32px,5.5vw,62px);line-height:.98;letter-spacing:.075em;font-weight:900;text-shadow:0 4px 24px rgba(0,0,0,.22)}.brand-symbols{display:inline-block;letter-spacing:0;filter:grayscale(1) brightness(1.55);margin-left:.12em}.eyebrow{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);font-weight:700}.subtitle{margin:12px 0 24px;color:rgba(255,255,255,.82);font-size:11px;letter-spacing:.24em;text-transform:uppercase}.top-note{font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.62);text-align:right;text-transform:uppercase}.section-label{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7);margin:18px 0 10px;font-weight:750}.song-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.song-card{position:relative;min-height:118px;text-align:left;border-radius:17px;padding:15px 13px;border:1px solid rgba(255,255,255,.23);background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 24px rgba(0,0,0,.13);cursor:pointer;transition:transform .22s,border-color .22s,background .22s;overflow:hidden}.song-card:before{content:"";position:absolute;inset:auto -25% -70% 20%;height:100px;background:var(--song-glow,rgba(255,255,255,.2));filter:blur(30px);opacity:.5}.song-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.55)}.song-card.selected{border-color:rgba(255,255,255,.9);background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.12));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 12px 28px rgba(0,0,0,.22),0 0 24px rgba(255,255,255,.12)}.song-card:disabled{opacity:.42;cursor:not-allowed;transform:none}.song-index{display:block;font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.58);margin-bottom:13px}.song-name{display:block;font-weight:800;font-size:clamp(12px,1.3vw,16px);line-height:1.2;position:relative}.song-artist{display:block;margin-top:6px;color:rgba(255,255,255,.67);font-size:11px;position:relative}.song-status{display:block;margin-top:8px;font-size:9px;color:#ffe0c0;letter-spacing:.07em;min-height:11px}
+.controls-row{display:grid;grid-template-columns:1.05fr 1.1fr 1fr;gap:18px;align-items:end}.difficulty-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.diff-btn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);border-radius:11px;padding:11px 5px;font-size:10px;font-weight:850;letter-spacing:.07em;cursor:pointer;transition:.2s}.diff-btn.active{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.7);box-shadow:inset 0 1px rgba(255,255,255,.3),0 0 18px rgba(255,255,255,.1)}.range-line{display:flex;align-items:center;gap:10px;margin:9px 0 0;font-size:11px;color:rgba(255,255,255,.75)}.range-line input{width:100%;accent-color:#f0f0eb}.range-value{width:35px;text-align:right;font-variant-numeric:tabular-nums}.settings-stack{display:grid;gap:8px}.settings-stack .range-line{margin:0}.calibrate{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);border-radius:10px;padding:9px 11px;font-size:10px;letter-spacing:.08em;cursor:pointer}.calibrate:hover{background:rgba(255,255,255,.16)}.song-meta{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 16px}.meta-chip{padding:7px 10px;border:1px solid rgba(255,255,255,.17);background:rgba(0,0,0,.12);border-radius:999px;color:rgba(255,255,255,.76);font-size:10px;letter-spacing:.03em}.menu-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}.availability{font-size:11px;color:rgba(255,255,255,.75);line-height:1.45;max-width:60%}.primary-btn{min-width:190px;border:1px solid rgba(255,255,255,.75);border-radius:15px;padding:15px 25px;background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(216,220,217,.78));color:#17191a;font-weight:950;letter-spacing:.16em;font-size:12px;box-shadow:0 10px 24px rgba(0,0,0,.25),inset 0 1px 0 white;cursor:pointer;transition:transform .18s,filter .18s}.primary-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.05)}.primary-btn:active:not(:disabled){transform:translateY(1px) scale(.99)}.primary-btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(1)}
+#gameScreen{padding:clamp(8px,2vw,22px);align-items:stretch;justify-content:center}.game-wrap{width:min(1050px,100%);height:100%;max-height:100%;display:flex;flex-direction:column;gap:8px;position:relative}.game-hud{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:7px 12px;border-radius:15px;background:rgba(12,14,16,.33);border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}.hud-left,.hud-right{display:flex;align-items:center;gap:10px}.hud-title{font-size:12px;font-weight:850;letter-spacing:.12em}.hud-sub{font-size:9px;color:rgba(255,255,255,.62);letter-spacing:.12em}.stat{min-width:58px;text-align:right}.stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.stat small{font-size:8px;letter-spacing:.16em;color:rgba(255,255,255,.58)}.hud-btn{border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;font-size:9px;font-weight:800;letter-spacing:.1em;cursor:pointer}.hud-btn:hover{background:rgba(255,255,255,.2)}.play-stage{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.15);box-shadow:0 16px 50px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.16)}#playCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}.lane-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;height:clamp(64px,11vh,90px);flex:none}.lane-btn{position:relative;border:1px solid rgba(255,255,255,.42);border-radius:15px;background:linear-gradient(150deg,rgba(243,245,241,.27),rgba(174,184,179,.12));box-shadow:0 8px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -5px 12px rgba(0,0,0,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:hidden;transition:transform .07s,background .07s,box-shadow .07s}.lane-btn:before{content:"";position:absolute;inset:1px;border-radius:13px;background:linear-gradient(120deg,rgba(255,255,255,.13),transparent 45%,rgba(255,255,255,.08));pointer-events:none}.lane-btn:after{content:attr(data-key);position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:clamp(20px,4vw,30px);letter-spacing:.12em;color:rgba(255,255,255,.84);text-shadow:0 2px 8px rgba(0,0,0,.3)}.lane-btn.pressed{transform:translateY(4px) scale(.99);background:linear-gradient(150deg,rgba(255,255,255,.46),rgba(255,255,255,.19));box-shadow:0 2px 7px rgba(0,0,0,.25),inset 0 3px 12px rgba(255,255,255,.24);border-color:rgba(255,255,255,.8)}.lane-btn.good{box-shadow:0 0 23px rgba(220,255,238,.5),inset 0 0 18px rgba(255,255,255,.25)}.game-footer{display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.55);font-size:9px;letter-spacing:.12em;padding:0 5px}.judgement{position:absolute;z-index:3;left:50%;top:43%;transform:translate(-50%,-50%);font-size:clamp(25px,6vw,48px);font-weight:1000;font-style:italic;letter-spacing:.1em;text-shadow:0 4px 24px rgba(0,0,0,.55);opacity:0;pointer-events:none}.judgement.show{animation:judge .65s ease-out}@keyframes judge{0%{opacity:0;transform:translate(-50%,-30%) scale(.75)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-85%) scale(1.02)}}
+.overlay-card{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.overlay-card.hidden{display:none}.result-card{width:min(500px,100%);position:relative;border-radius:24px;padding:28px;overflow:hidden}.result-title{font-size:28px;letter-spacing:.13em;font-weight:950;margin:0 0 4px}.result-track{color:rgba(255,255,255,.7);font-size:12px;margin-bottom:20px}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.result-stat{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.12);border-radius:12px;padding:11px}.result-stat b{display:block;font-size:21px}.result-stat small{font-size:8px;letter-spacing:.13em;color:rgba(255,255,255,.62)}.result-actions{display:flex;gap:9px;margin-top:20px}.result-actions button{flex:1;min-width:0}.secondary-btn{border:1px solid rgba(255,255,255,.33);background:rgba(255,255,255,.12);border-radius:13px;padding:13px 12px;font-size:10px;font-weight:850;letter-spacing:.1em;cursor:pointer}.secondary-btn:hover{background:rgba(255,255,255,.2)}.loading-note{font-size:11px;color:rgba(255,255,255,.73);margin-top:8px;min-height:16px}.hidden-audio{display:none}
+@media(max-width:760px){.menu-card{padding:20px 16px;border-radius:22px;max-height:96dvh}.brand-row{align-items:flex-start}.top-note{max-width:100px;font-size:8px;line-height:1.6}.subtitle{font-size:9px;margin:10px 0 16px}.song-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.song-card{min-height:93px;padding:12px}.song-index{margin-bottom:8px}.controls-row{grid-template-columns:1fr 1fr;gap:12px}.controls-row>div:last-child{grid-column:1/-1}.section-label{margin:12px 0 8px}.song-meta{margin:10px 0}.menu-bottom{align-items:stretch;flex-direction:column}.availability{max-width:100%}.primary-btn{width:100%;min-height:50px}.game-hud{padding:6px 8px}.hud-sub{display:none}.stat{min-width:44px}.stat b{font-size:14px}.hud-btn{padding:8px}.game-footer{font-size:8px}.play-stage{border-radius:14px}.lane-controls{gap:6px;height:72px}.lane-btn{border-radius:12px}.result-card{padding:22px 18px}}
+@media(max-height:700px) and (min-width:761px){.menu-card{max-height:98dvh;padding:18px 26px}.song-card{min-height:96px}.subtitle{margin:7px 0 13px}.section-label{margin:12px 0 7px}.song-meta{margin:9px 0}.game-hud{min-height:40px}.lane-controls{height:60px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+
+<body>
+<div id="app">
+  <canvas id="worldCanvas" aria-hidden="true"></canvas>
+  <div class="vignette"></div>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <section id="menuScreen" class="screen">
+    <div class="menu-card glass">
+      <div class="brand-row">
+        <div>
+          <div class="eyebrow">MUSIC-DRIVEN RHYTHM EXPERIENCE</div>
+          <h1 class="brand">NIGHT BEAT <span class="brand-symbols">🦉🐍</span></h1>
+        </div>
+        <div class="top-note">FOUR WORLDS<br>ONE RHYTHM</div>
+      </div>
+      <div class="subtitle">FEEL THE RHYTHM OF WINTER</div>
+
+      <div class="section-label">01 / SELECT YOUR TRACK</div>
+      <div id="songGrid" class="song-grid"></div>
+
+      <div class="song-meta" id="songMeta"></div>
+
+      <div class="controls-row">
+        <div>
+          <div class="section-label">02 / DIFFICULTY</div>
+          <div id="difficultyGrid" class="difficulty-grid">
+            <button class="diff-btn active" data-diff="easy">EASY</button>
+            <button class="diff-btn" data-diff="normal">NORMAL</button>
+            <button class="diff-btn" data-diff="hard">HARD</button>
+            <button class="diff-btn" data-diff="impossible">IMPOSSIBLE</button>
+          </div>
+        </div>
+        <div class="settings-stack">
+          <div class="section-label">03 / AUDIO</div>
+          <label class="range-line">MUSIC <input id="musicVolume" type="range" min="0" max="100" value="75"><span class="range-value" id="musicVolumeValue">75</span></label>
+          <label class="range-line">SFX <input id="sfxVolume" type="range" min="0" max="100" value="65"><span class="range-value" id="sfxVolumeValue">65</span></label>
+        </div>
+        <div>
+          <div class="section-label">04 / TIMING</div>
+          <div class="settings-stack">
+            <label class="range-line">OFFSET <input id="calibration" type="range" min="-150" max="150" step="5" value="0"><span class="range-value" id="calibrationValue">0</span></label>
+            <button id="calibrationHint" class="calibrate">CALIBRATION: 0 MS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-bottom">
+        <div>
+          <div class="availability" id="availability">Проверяю музыкальные файлы…</div>
+          <div class="loading-note" id="loadingNote" aria-live="polite"></div>
+        </div>
+        <button id="startButton" class="primary-btn" disabled>START EXPERIENCE</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game-wrap">
+      <header class="game-hud">
+        <div class="hud-left">
+          <div>
+            <div class="hud-title">NIGHT BEAT <span class="brand-symbols">🦉🐍</span></div>
+            <div class="hud-sub" id="trackHud">TRACK / WINTER</div>
+          </div>
+          <div class="stat"><b id="scoreHud">0</b><small>SCORE</small></div>
+          <div class="stat"><b id="comboHud">0</b><small>COMBO</small></div>
+        </div>
+        <div class="hud-right">
+          <div class="stat"><b id="accuracyHud">100%</b><small>ACCURACY</small></div>
+          <button id="pauseButton" class="hud-btn">PAUSE</button>
+          <button id="exitButton" class="hud-btn">EXIT</button>
+        </div>
+      </header>
+      <div class="play-stage" id="playStage">
+        <canvas id="playCanvas" aria-label="Игровое поле с тремя дорожками"></canvas>
+        <div id="judgement" class="judgement"></div>
+        <div id="pauseOverlay" class="overlay-card hidden">
+          <div class="result-card glass">
+            <h2 class="result-title">PAUSED</h2>
+            <div class="result-track">Музыка остановлена. Можно продолжить в любой момент.</div>
+            <div class="result-actions"><button id="resumeButton" class="primary-btn">RESUME</button><button id="pauseExitButton" class="secondary-btn">BACK TO MENU</button></div>
+          </div>
+        </div>
+        <div id="resultOverlay" class="overlay-card hidden">
+          <div class="result-card glass">
+            <h2 class="result-title">TRACK COMPLETE</h2>
+            <div id="resultTrack" class="result-track"></div>
+            <div class="result-grid" id="resultGrid"></div>
+            <div class="result-actions"><button id="restartButton" class="primary-btn">RESTART</button><button id="menuButton" class="secondary-btn">BACK TO MENU</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="lane-controls" id="laneControls">
+        <button class="lane-btn" data-lane="0" data-key="D" aria-label="Левая дорожка"></button>
+        <button class="lane-btn" data-lane="1" data-key="F" aria-label="Центральная дорожка"></button>
+        <button class="lane-btn" data-lane="2" data-key="J" aria-label="Правая дорожка"></button>
+      </div>
+      <div class="game-footer"><span>D / F / J · TWO-HAND TOUCH</span><span id="progressText">00:00 / 00:00</span><span id="difficultyHud">EASY</span></div>
+    </div>
+  </section>
+  <audio id="musicPlayer" class="hidden-audio" preload="auto"></audio>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const songs = [
+  { id: 'winter', title: 'Зима', artist: "5'NIZZA", src: './music/5nizza_zima.mp3', world: 'winter', glow: 'rgba(170,213,255,.5)' },
+  { id: 'earth-song', title: 'Earth Song', artist: 'Michael Jackson', src: './music/michael_jackson_earth_song.mp3', world: 'stage', glow: 'rgba(255,88,78,.5)' },
+  { id: 'enderman', title: 'MONTAGEM ENDERMAN (Ultra Slowed)', artist: 'DJ ZENITE', src: './music/montagem_enderman_ultra_slowed.mp3', world: 'end', glow: 'rgba(178,106,255,.5)' },
+  { id: 'awake-krush', title: 'AWAKE KRUSH (Slowed)', artist: 'SXRKIN', src: './music/sxrkin_awake_krush_slowed.mp3', world: 'abstract', glow: 'rgba(255,255,255,.42)' }
+];
+
+const difficulties = {
+  easy: { label:'EASY', speed:520, ratio:.43, window:140, minGap:.48, doubles:.035, triples:0 },
+  normal: { label:'NORMAL', speed:560, ratio:.70, window:100, minGap:.27, doubles:.13, triples:0 },
+  hard: { label:'HARD', speed:700, ratio:.94, window:65, minGap:.16, doubles:.24, triples:.045 },
+  impossible: { label:'IMPOSSIBLE', speed:850, ratio:1, window:35, minGap:.095, doubles:.34, triples:.12 }
+};
+
+const $ = id => document.getElementById(id);
+const worldCanvas = $('worldCanvas'), worldCtx = worldCanvas.getContext('2d');
+const fxCanvas = $('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
+const playCanvas = $('playCanvas'), playCtx = playCanvas.getContext('2d');
+const audio = $('musicPlayer');
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let selectedSong = songs[0], selectedDifficulty = 'easy';
+let available = new Map(), audioCtx = null, mediaSource = null, analyser = null, musicGain = null, sfxGain = null;
+let decodedBuffer = null, objectUrl = null, chart = [], chartInfo = {bpm:null,duration:0};
+let game = null, rafId = 0, lastFrame = 0, worldTime = 0, particles = [], ambientEvents = [];
+let worldW = 0, worldH = 0, dpr = 1, playW = 0, playH = 0;
+let activePointers = new Map(), pressedTimers = new Map();
+const keyMap = {d:0,f:1,j:2};
+
+function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function seeded(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296;};}
+function formatTime(seconds){if(!Number.isFinite(seconds))return '00:00';const s=Math.max(0,Math.floor(seconds));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+function setText(id,value){$(id).textContent=value;}
+function worldFor(song=selectedSong){return song.world;}
+
+function resizeCanvas(canvas,ctx){
+  const rect=canvas.getBoundingClientRect();
+  const width=Math.max(1,rect.width);
+  const height=Math.max(1,rect.height);
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  return {width,height};
+}
+
+function resizeAll(){
+  const worldSize=resizeCanvas(worldCanvas,worldCtx);
+  worldW=worldSize.width;
+  worldH=worldSize.height;
+
+  resizeCanvas(fxCanvas,fxCtx);
+
+  const playSize=resizeCanvas(playCanvas,playCtx);
+  playW=playSize.width;
+  playH=playSize.height;
+}
+
+function roundedRect(ctx,x,y,w,h,r){
+  const radius=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+radius,y);
+  ctx.arcTo(x+w,y,x+w,y+h,radius);
+  ctx.arcTo(x+w,y+h,x,y+h,radius);
+  ctx.arcTo(x,y+h,x,y,radius);
+  ctx.arcTo(x,y,x+w,y,radius);
+  ctx.closePath();
+}
+
+function polygon(ctx,points){
+  if(!points.length)return;
+  ctx.beginPath();
+  ctx.moveTo(points[0][0],points[0][1]);
+  for(let i=1;i<points.length;i++){
+    ctx.lineTo(points[i][0],points[i][1]);
+  }
+  ctx.closePath();
+}
+
+function drawGlow(ctx,x,y,r,color,alpha=1){
+  const gradient=ctx.createRadialGradient(x,y,0,x,y,r);
+  gradient.addColorStop(0,color);
+  gradient.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.fillStyle=gradient;
+  ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.restore();
+}
+
+function drawBackgroundBase(ctx,w,h,top,bottom){
+  const gradient=ctx.createLinearGradient(0,0,0,h);
+  gradient.addColorStop(0,top);
+  gradient.addColorStop(1,bottom);
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,w,h);
+}
+
+function drawStars(ctx,w,h,t,count=90){
+  const random=seeded(717);
+  for(let i=0;i<count;i++){
+    const x=random()*w;
+    const y=random()*h*.55;
+    const size=.5+random()*1.5;
+    const pulse=.35+.45*(.5+.5*Math.sin(t*.8+i));
+    ctx.globalAlpha=pulse;
+    ctx.fillStyle='#e7efff';
+    ctx.fillRect(x,y,size,size);
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawPine(ctx,x,y,scale,color){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+
+  ctx.fillStyle='#241f22';
+  ctx.fillRect(-3,0,6,22);
+
+  for(let i=0;i<4;i++){
+    const top=-i*18;
+    polygon(ctx,[
+      [-25,top+22],
+      [0,top-12],
+      [25,top+22]
+    ]);
+    ctx.fillStyle=i%2===0?color:'#142a33';
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawHouse(ctx,x,y,scale,light,t){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+
+  ctx.shadowColor='rgba(0,0,0,.5)';
+  ctx.shadowBlur=18;
+  ctx.shadowOffsetY=8;
+
+  const wall=ctx.createLinearGradient(-55,-35,55,50);
+  wall.addColorStop(0,'#614a3e');
+  wall.addColorStop(.55,'#392b29');
+  wall.addColorStop(1,'#211d20');
+
+  ctx.fillStyle=wall;
+  ctx.fillRect(-48,-35,96,65);
+
+  ctx.shadowColor='transparent';
+  ctx.shadowBlur=0;
+  ctx.shadowOffsetY=0;
+
+  polygon(ctx,[[-61,-34],[0,-78],[61,-34]]);
+  const roof=ctx.createLinearGradient(0,-78,0,-25);
+  roof.addColorStop(0,'#d9e3e7');
+  roof.addColorStop(.4,'#758c9b');
+  roof.addColorStop(1,'#344552');
+  ctx.fillStyle=roof;
+  ctx.fill();
+
+  ctx.strokeStyle='rgba(255,255,255,.25)';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(-57,-34);
+  ctx.lineTo(0,-76);
+  ctx.lineTo(57,-34);
+  ctx.stroke();
+
+  const windowGlow=.68+.22*Math.sin(t*.9+light);
+  drawGlow(ctx,-22,-4,30,'rgba(255,177,91,.55)',windowGlow);
+  drawGlow(ctx,22,-4,30,'rgba(255,177,91,.5)',.55+.25*Math.sin(t*.7+light*2));
+
+  for(const wx of [-22,22]){
+    ctx.fillStyle='#34251f';
+    ctx.fillRect(wx-7,-14,14,22);
+    ctx.fillStyle=`rgba(255,197,117,${.65+.25*Math.sin(t+light+wx)})`;
+    ctx.fillRect(wx-5,-12,10,18);
+    ctx.strokeStyle='rgba(85,53,35,.9)';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(wx,-12);
+    ctx.lineTo(wx,6);
+    ctx.moveTo(wx-5,-3);
+    ctx.lineTo(wx+5,-3);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle='#171719';
+  ctx.fillRect(-9,2,18,28);
+
+  ctx.restore();
+}
+
+function drawWinter(ctx,w,h,t){
+  drawBackgroundBase(ctx,w,h,'#101c31','#536777');
+  drawStars(ctx,w,h,t,105);
+
+  const moonX=w*.78,moonY=h*.19;
+  drawGlow(ctx,moonX,moonY,105,'rgba(183,218,255,.34)',.8);
+
+  const moon=ctx.createRadialGradient(moonX-12,moonY-12,3,moonX,moonY,36);
+  moon.addColorStop(0,'#fffef1');
+  moon.addColorStop(.7,'#cbd9e5');
+  moon.addColorStop(1,'#8095a9');
+  ctx.fillStyle=moon;
+  ctx.beginPath();
+  ctx.arc(moonX,moonY,34,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle='#20313d';
+  ctx.beginPath();
+  ctx.moveTo(0,h*.57);
+  ctx.quadraticCurveTo(w*.22,h*.3,w*.42,h*.55);
+  ctx.quadraticCurveTo(w*.72,h*.33,w,h*.53);
+  ctx.lineTo(w,h);
+  ctx.lineTo(0,h);
+  ctx.fill();
+
+  ctx.fillStyle='#344d5b';
+  ctx.beginPath();
+  ctx.moveTo(0,h*.68);
+  ctx.quadraticCurveTo(w*.25,h*.48,w*.52,h*.68);
+  ctx.quadraticCurveTo(w*.78,h*.5,w,h*.65);
+  ctx.lineTo(w,h);
+  ctx.lineTo(0,h);
+  ctx.fill();
+
+  const houseY=h*.69;
+  drawHouse(ctx,w*.18,houseY,Math.min(w/1100,1.05),1,t);
+  drawHouse(ctx,w*.52,houseY+10,Math.min(w/1300,.9),3,t);
+  drawHouse(ctx,w*.83,houseY-8,Math.min(w/1200,1),5,t);
+
+  for(let i=0;i<12;i++){
+    const x=(i/12)*w+Math.sin(i*3)*14;
+    const y=h*.64+(i%4)*h*.065;
+    drawPine(ctx,x,y,.55+(i%3)*.14,'#192a35');
+  }
+
+  const ground=ctx.createLinearGradient(0,h*.73,0,h);
+  ground.addColorStop(0,'#b7c8d0');
+  ground.addColorStop(.25,'#e0e8e8');
+  ground.addColorStop(1,'#8fa6b3');
+  ctx.fillStyle=ground;
+  ctx.beginPath();
+  ctx.moveTo(0,h*.78);
+  ctx.quadraticCurveTo(w*.28,h*.7,w*.48,h*.79);
+  ctx.quadraticCurveTo(w*.8,h*.7,w,h*.79);
+  ctx.lineTo(w,h);
+  ctx.lineTo(0,h);
+  ctx.fill();
+
+  ctx.globalAlpha=.18;
+  ctx.fillStyle='#ffcf91';
+  ctx.fillRect(0,h*.83,w,2);
+  ctx.globalAlpha=1;
+
+  for(let i=0;i<55;i++){
+    const x=(i*83+t*9)%w;
+    const y=(i*47+t*13)%(h*.8);
+    const size=.8+(i%4)*.7;
+    ctx.fillStyle=`rgba(255,255,255,${.3+(i%5)*.1})`;
+    ctx.beginPath();
+    ctx.arc(x,y,size,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawCurtains(ctx,w,h){
+  const curtain=ctx.createLinearGradient(0,0,w,0);
+  curtain.addColorStop(0,'#160d12');
+  curtain.addColorStop(.2,'#791d29');
+  curtain.addColorStop(.5,'#310e18');
+  curtain.addColorStop(.8,'#741b28');
+  curtain.addColorStop(1,'#170c12');
+
+  ctx.fillStyle=curtain;
+  ctx.fillRect(0,0,w*.17,h);
+  ctx.fillRect(w*.83,0,w*.17,h);
+
+  for(let side=0;side<2;side++){
+    const offset=side?w*.83:0;
+    for(let i=0;i<9;i++){
+      const x=offset+(side?i:-i)*w*.018;
+      const gradient=ctx.createLinearGradient(x,0,x+w*.018,0);
+      gradient.addColorStop(0,'rgba(0,0,0,.35)');
+      gradient.addColorStop(.5,'rgba(255,125,125,.16)');
+      gradient.addColorStop(1,'rgba(0,0,0,.3)');
+      ctx.fillStyle=gradient;
+      ctx.fillRect(x,0,w*.018,h);
+    }
+  }
+
+  ctx.strokeStyle='rgba(255,190,170,.25)';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(w*.17,0);
+  ctx.lineTo(w*.17,h);
+  ctx.moveTo(w*.83,0);
+  ctx.lineTo(w*.83,h);
+  ctx.stroke();
+}
+
+function drawStage(ctx,w,h,t){
+  drawBackgroundBase(ctx,w,h,'#08090d','#291018');
+
+  drawGlow(ctx,w*.5,h*.25,Math.max(w,h)*.42,'rgba(255,45,57,.2)',.9);
+  drawCurtains(ctx,w,h);
+
+  for(let i=0;i<4;i++){
+    const x=w*(.25+i*.17);
+    const angle=Math.sin(t*.5+i)*.12;
+    ctx.save();
+    ctx.translate(x,h*.02);
+    ctx.rotate(angle);
+    const beam=ctx.createLinearGradient(0,0,0,h*.85);
+    beam.addColorStop(0,'rgba(255,245,217,.16)');
+    beam.addColorStop(1,'rgba(255,245,217,0)');
+    ctx.fillStyle=beam;
+    polygon(ctx,[[0,0],[-w*.1,h*.85],[w*.1,h*.85]]);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  const stage=ctx.createLinearGradient(0,h*.67,0,h);
+  stage.addColorStop(0,'#533039');
+  stage.addColorStop(.35,'#20171c');
+  stage.addColorStop(1,'#08090c');
+
+  ctx.fillStyle=stage;
+  polygon(ctx,[[w*.13,h*.68],[w*.87,h*.68],[w,h],[0,h]]);
+  ctx.fill();
+
+  ctx.strokeStyle='rgba(255,190,170,.25)';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(w*.13,h*.68);
+  ctx.lineTo(w*.87,h*.68);
+  ctx.stroke();
+
+  const micX=w*.5+Math.sin(t*.45)*w*.025;
+  ctx.save();
+  ctx.translate(micX,h*.64);
+  ctx.rotate(Math.sin(t*.7)*.035);
+  ctx.strokeStyle='#aeb5bd';
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.lineTo(0,-h*.35);
+  ctx.stroke();
+
+  ctx.lineWidth=7;
+  ctx.beginPath();
+  ctx.moveTo(-20,0);
+  ctx.lineTo(20,0);
+  ctx.stroke();
+
+  ctx.fillStyle='#252a31';
+  roundedRect(ctx,-7,-h*.39,14,30,6);
+  ctx.fill();
+
+  ctx.restore();
+
+  for(let i=0;i<12;i++){
+    const x=(i+.5)*w/12;
+    const height=18+Math.abs(Math.sin(t*1.3+i))*42;
+    ctx.fillStyle='#09090c';
+    ctx.beginPath();
+    ctx.ellipse(x,h*.82-height*.25,10,15+height*.12,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillRect(x-9,h*.82-height*.25,18,height);
+  }
+
+  drawGlow(ctx,w*.5,h*.69,w*.32,'rgba(255,107,93,.22)',.8);
+}
+
+function drawEndBlock(ctx,x,y,size,color='#82718f'){
+  ctx.fillStyle=color;
+  ctx.fillRect(x,y,size,size);
+  ctx.fillStyle='rgba(255,255,255,.19)';
+  polygon(ctx,[[x,y],[x+size*.22,y-size*.18],[x+size*1.2,y-size*.18],[x+size,y]]);
+  ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.32)';
+  polygon(ctx,[[x+size,y],[x+size*1.2,y-size*.18],[x+size*1.2,y+size*.82],[x+size,y+size]]);
+  ctx.fill();
+  ctx.strokeStyle='rgba(220,194,255,.18)';
+  ctx.strokeRect(x,y,size,size);
+}
+
+function drawEnd(ctx,w,h,t){
+  drawBackgroundBase(ctx,w,h,'#080612','#1e1030');
+  drawGlow(ctx,w*.55,h*.35,Math.max(w,h)*.45,'rgba(121,53,190,.24)',.8);
+
+  const random=seeded(239);
+  for(let i=0;i<55;i++){
+    const x=random()*w;
+    const y=random()*h*.75;
+    const pulse=.35+.4*Math.sin(t*1.2+i);
+    ctx.fillStyle=`rgba(188,119,255,${Math.max(.05,pulse*.5)})`;
+    ctx.fillRect(x,y,2+(i%3),2+(i%3));
+  }
+
+  for(let row=0;row<5;row++){
+    for(let col=0;col<Math.ceil(w/45);col++){
+      const x=col*45+(row%2)*22;
+      const y=h*.69+row*25;
+      drawEndBlock(ctx,x,y,40,row%2?'#554366':'#6d587c');
+    }
+  }
+
+  const ex=w*.52,ey=h*.47;
+  const scale=Math.min(w/900,h/650)*1.05;
+
+  ctx.save();
+  ctx.translate(ex,ey);
+  ctx.scale(scale,scale);
+
+  const sway=Math.sin(t*1.1)*7;
+
+  ctx.fillStyle='#08070d';
+  ctx.fillRect(-17+sway,-118,34,105);
+  ctx.fillRect(-15+sway,-10,13,98);
+  ctx.fillRect(2+sway,-10,13,98);
+
+  ctx.fillRect(-38-sway,-103,20,91);
+  ctx.fillRect(18-sway,-103,20,91);
+
+  ctx.fillStyle='#a84cff';
+  ctx.shadowColor='#ad4cff';
+  ctx.shadowBlur=18;
+  ctx.fillRect(-10+sway,-100,7,5);
+  ctx.fillRect(4+sway,-100,7,5);
+  ctx.shadowBlur=0;
+
+  ctx.fillStyle='#100b18';
+  ctx.fillRect(-14+sway,-130,28,21);
+  ctx.restore();
+
+  for(let i=0;i<20;i++){
+    const angle=i*2.399+t*.2;
+    const radius=30+(i%7)*17;
+    const x=ex+Math.cos(angle)*radius;
+    const y=ey-55+Math.sin(angle)*radius*.8;
+    drawGlow(ctx,x,y,12,'rgba(180,88,255,.6)',.65);
+    ctx.fillStyle='#c48aff';
+    ctx.fillRect(x,y,3,3);
+  }
+}
+
+function drawAbstract(ctx,w,h,t){
+  drawBackgroundBase(ctx,w,h,'#050505','#171717');
+
+  const cx=w*.5,cy=h*.48;
+  const maxRadius=Math.max(w,h)*.65;
+
+  for(let i=0;i<9;i++){
+    const radius=maxRadius*(.16+i*.095);
+    ctx.beginPath();
+    ctx.ellipse(cx,cy,radius,radius*.48,t*.04+i*.2,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(255,255,255,${.045+i*.013})`;
+    ctx.lineWidth=1+i*.25;
+    ctx.stroke();
+  }
+
+  drawGlow(ctx,cx,cy,Math.max(w,h)*.35,'rgba(255,255,255,.13)',.8);
+
+  for(let i=0;i<12;i++){
+    const angle=t*.18+i*Math.PI/6;
+    const radius=85+(i%3)*45;
+    const x=cx+Math.cos(angle)*radius;
+    const y=cy+Math.sin(angle)*radius*.55;
+
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(-angle+t*.12);
+
+    const size=12+(i%4)*9;
+    const gradient=ctx.createLinearGradient(-size,-size,size,size);
+    gradient.addColorStop(0,'#ffffff');
+    gradient.addColorStop(.48,'#888888');
+    gradient.addColorStop(1,'#222222');
+
+    ctx.fillStyle=gradient;
+    ctx.shadowColor='rgba(255,255,255,.35)';
+    ctx.shadowBlur=16;
+    polygon(ctx,[
+      [-size,-size*.5],
+      [size,-size],
+      [size*1.3,size*.5],
+      [-size*.4,size]
+    ]);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(t*.09);
+  ctx.strokeStyle='rgba(255,255,255,.72)';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(-w*.45,0);
+  ctx.lineTo(w*.45,0);
+  ctx.moveTo(0,-h*.42);
+  ctx.lineTo(0,h*.42);
+  ctx.stroke();
+  ctx.restore();
+
+  for(let i=0;i<30;i++){
+    const a=i*2.399+t*.15;
+    const r=30+(i%8)*23;
+    const x=cx+Math.cos(a)*r;
+    const y=cy+Math.sin(a)*r*.6;
+    ctx.fillStyle=`rgba(255,255,255,${.2+(i%5)*.12})`;
+    ctx.fillRect(x,y,1+(i%3),1+(i%3));
+  }
+}
+
+function drawWorld(){
+  if(!worldW||!worldH)return;
+
+  const world=worldFor();
+  const t=worldTime;
+  const ctx=worldCtx;
+  ctx.clearRect(0,0,worldW,worldH);
+
+  if(world==='winter')drawWinter(ctx,worldW,worldH,t);
+  else if(world==='stage')drawStage(ctx,worldW,worldH,t);
+  else if(world==='end')drawEnd(ctx,worldW,worldH,t);
+  else drawAbstract(ctx,worldW,worldH,t);
+}
+
+// ================================================
+// NIGHT BEAT — MUSIC ENGINE
+// WEB AUDIO API / MP3 / SFX / AUDIO ANALYSIS
+// ================================================
+
+let musicSource = null;
+let musicBuffer = null;
+let musicTrackId = null;
+
+let musicStartAt = 0;
+let musicOffsetAt = 0;
+
+let musicPlaying = false;
+let musicPaused = false;
+
+let musicBufferCache = new Map();
+let musicLoadPromises = new Map();
+let musicFileErrors = new Set();
+
+let audioFrequencyData = null;
+let audioWaveData = null;
+
+let musicEndCallback = null;
+
+let noiseBuffer = null;
+
+
+// ================================================
+// 1. INITIALIZE AUDIO GRAPH
+// ================================================
+
+async function initAudio(options = {}) {
+  const resume = options.resume === true;
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    throw new Error('Web Audio API недоступен');
+  }
+
+  if (!audioCtx) {
+    audioCtx = new AudioContextClass();
+
+    musicGain = audioCtx.createGain();
+    sfxGain = audioCtx.createGain();
+    analyser = audioCtx.createAnalyser();
+
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.78;
+
+    musicGain.gain.value = musicVolume;
+    sfxGain.gain.value = sfxVolume;
+
+    musicGain.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    sfxGain.connect(audioCtx.destination);
+
+    audioFrequencyData =
+      new Uint8Array(analyser.frequencyBinCount);
+
+    audioWaveData =
+      new Uint8Array(analyser.fftSize);
+  }
+
+  if (resume && audioCtx.state === 'suspended') {
+    await audioCtx.resume();
+  }
+
+  return audioCtx;
+}
+
+
+// ================================================
+// 2. LOAD AND DECODE MP3
+// ================================================
+
+async function loadSongBuffer(song) {
+  if (!song || !song.src || !song.id) {
+    throw new Error('Некорректная конфигурация композиции');
+  }
+
+  if (musicBufferCache.has(song.id)) {
+    return musicBufferCache.get(song.id);
+  }
+
+  if (musicLoadPromises.has(song.id)) {
+    return musicLoadPromises.get(song.id);
+  }
+
+  const promise = (async () => {
+    try {
+      await initAudio();
+
+      const response = await fetch(song.src);
+
+      if (!response.ok) {
+        throw new Error(
+          `Не удалось загрузить MP3: HTTP ${response.status}`
+        );
+      }
+
+      const rawData = await response.arrayBuffer();
+
+      const decoded =
+        await audioCtx.decodeAudioData(rawData);
+
+      musicBufferCache.set(song.id, decoded);
+      musicFileErrors.delete(song.id);
+
+      if (available instanceof Map) {
+        available.set(song.id, true);
+      }
+
+      return decoded;
+
+    } catch (error) {
+      musicFileErrors.add(song.id);
+
+      if (available instanceof Map) {
+        available.set(song.id, false);
+      }
+
+      console.error(
+        `Ошибка аудио ${song.title}:`,
+        error
+      );
+
+      throw error;
+
+    } finally {
+      musicLoadPromises.delete(song.id);
+    }
+  })();
+
+  musicLoadPromises.set(song.id, promise);
+
+  return promise;
+}
+
+
+// ================================================
+// 3. CHECK MUSIC FILES
+// ================================================
+
+async function checkMusicFiles() {
+  const results = [];
+
+  for (const song of songs) {
+    try {
+      const response = await fetch(song.src, {
+        method: 'HEAD',
+        cache: 'no-store'
+      });
+
+      const exists = response.ok;
+
+      if (available instanceof Map) {
+        available.set(song.id, exists);
+      }
+
+      results.push({
+        id: song.id,
+        available: exists,
+        duration: musicBufferCache.get(song.id)?.duration || 0
+      });
+
+    } catch (error) {
+      if (available instanceof Map) {
+        available.set(song.id, false);
+      }
+
+      results.push({
+        id: song.id,
+        available: false,
+        duration: 0
+      });
+    }
+  }
+
+  return results;
+}
+
+
+// ================================================
+// 4. STOP CURRENT AUDIO SOURCE
+// ================================================
+
+function stopMusicSource() {
+  if (!musicSource) return;
+
+  const oldSource = musicSource;
+
+  musicSource = null;
+
+  oldSource.onended = null;
+
+  try {
+    oldSource.stop();
+  } catch (error) {}
+
+  try {
+    oldSource.disconnect();
+  } catch (error) {}
+}
+
+
+// ================================================
+// 5. STOP MUSIC COMPLETELY
+// ================================================
+
+function stopMusic() {
+  stopMusicSource();
+
+  musicPlaying = false;
+  musicPaused = false;
+
+  musicStartAt = 0;
+  musicOffsetAt = 0;
+
+  musicBuffer = null;
+  musicTrackId = null;
+}
+
+
+// ================================================
+// 6. START BUFFER FROM GIVEN POSITION
+// ================================================
+
+function startMusicSource(offset = 0) {
+  if (!audioCtx || !musicBuffer) {
+    throw new Error('Музыкальный буфер отсутствует');
+  }
+
+  const duration = musicBuffer.duration;
+
+  const safeOffset = Math.max(
+    0,
+    Math.min(offset, duration)
+  );
+
+  if (safeOffset >= duration) {
+    musicPlaying = false;
+    musicPaused = false;
+
+    if (typeof musicEndCallback === 'function') {
+      musicEndCallback();
+    }
+
+    return;
+  }
+
+  stopMusicSource();
+
+  const source = audioCtx.createBufferSource();
+
+  source.buffer = musicBuffer;
+  source.connect(musicGain);
+
+  musicSource = source;
+
+  musicOffsetAt = safeOffset;
+  musicStartAt = audioCtx.currentTime;
+
+  musicPlaying = true;
+  musicPaused = false;
+
+  source.onended = () => {
+    if (musicSource !== source) return;
+
+    musicSource = null;
+    musicPlaying = false;
+    musicPaused = false;
+
+    try {
+      source.disconnect();
+    } catch (error) {}
+
+    if (typeof musicEndCallback === 'function') {
+      musicEndCallback();
+    }
+  };
+
+  source.start(0, safeOffset);
+}
+
+
+// ================================================
+// 7. PLAY SONG
+// ================================================
+
+async function playMusic(song, offset = 0) {
+  if (!song) {
+    throw new Error('Композиция не выбрана');
+  }
+
+  await initAudio({ resume: true });
+
+  stopMusic();
+
+  const buffer = await loadSongBuffer(song);
+
+  musicBuffer = buffer;
+  musicTrackId = song.id;
+
+  startMusicSource(offset);
+
+  return buffer;
+}
+
+
+// ================================================
+// 8. PAUSE MUSIC
+// ================================================
+
+function pauseMusic() {
+  if (!musicPlaying || !audioCtx) return;
+
+  musicOffsetAt = getMusicTime();
+
+  musicPlaying = false;
+  musicPaused = true;
+
+  stopMusicSource();
+}
+
+
+// ================================================
+// 9. RESUME MUSIC
+// ================================================
+
+async function resumeMusic() {
+  if (!musicPaused || !musicBuffer) return;
+
+  await initAudio({ resume: true });
+
+  startMusicSource(musicOffsetAt);
+}
+
+
+// ================================================
+// 10. GET CURRENT PLAYBACK TIME
+// ================================================
+
+function getMusicTime() {
+  if (!audioCtx || !musicBuffer) return 0;
+
+  if (musicPlaying) {
+    const elapsed =
+      audioCtx.currentTime - musicStartAt;
+
+    return Math.min(
+      musicBuffer.duration,
+      musicOffsetAt + elapsed
+    );
+  }
+
+  return musicOffsetAt;
+}
+
+
+// ================================================
+// 11. GET TRACK DURATION
+// ================================================
+
+function getMusicDuration() {
+  return musicBuffer ? musicBuffer.duration : 0;
+}
+
+
+// ================================================
+// 12. MUSIC VOLUME
+// ================================================
+
+function setMusicVolume(value) {
+  musicVolume = clamp(Number(value) || 0, 0, 1);
+
+  if (musicGain && audioCtx) {
+    musicGain.gain.setTargetAtTime(
+      musicVolume,
+      audioCtx.currentTime,
+      0.025
+    );
+  }
+}
+
+
+// ================================================
+// 13. SFX VOLUME
+// ================================================
+
+function setSfxVolume(value) {
+  sfxVolume = clamp(Number(value) || 0, 0, 1);
+
+  if (sfxGain && audioCtx) {
+    sfxGain.gain.setTargetAtTime(
+      sfxVolume,
+      audioCtx.currentTime,
+      0.025
+    );
+  }
+}
+
+
+// ================================================
+// 14. SYNTHETIC TONE GENERATOR
+// ================================================
+
+function playTone(options = {}) {
+  if (!audioCtx || !sfxGain || sfxVolume <= 0) {
+    return;
+  }
+
+  const {
+    frequency = 440,
+    endFrequency = 220,
+    duration = 0.12,
+    type = 'sine',
+    volume = 0.18,
+    delay = 0,
+    filter = 5000
+  } = options;
+
+  const now = audioCtx.currentTime + delay;
+
+  const oscillator = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const lowpass = audioCtx.createBiquadFilter();
+
+  oscillator.type = type;
+
+  oscillator.frequency.setValueAtTime(
+    Math.max(1, frequency),
+    now
+  );
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    Math.max(1, endFrequency),
+    now + duration
+  );
+
+  lowpass.type = 'lowpass';
+  lowpass.frequency.setValueAtTime(filter, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+
+  gain.gain.exponentialRampToValueAtTime(
+    Math.max(0.0002, volume),
+    now + 0.008
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + duration
+  );
+
+  oscillator.connect(lowpass);
+  lowpass.connect(gain);
+  gain.connect(sfxGain);
+
+  oscillator.start(now);
+  oscillator.stop(now + duration + 0.025);
+}
+
+
+// ================================================
+// 15. NOISE BUFFER
+// ================================================
+
+function getNoiseBuffer() {
+  if (noiseBuffer) return noiseBuffer;
+
+  if (!audioCtx) return null;
+
+  const sampleRate = audioCtx.sampleRate;
+  const length = sampleRate;
+
+  noiseBuffer = audioCtx.createBuffer(
+    1,
+    length,
+    sampleRate
+  );
+
+  const data = noiseBuffer.getChannelData(0);
+
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  return noiseBuffer;
+}
+
+
+// ================================================
+// 16. NOISE IMPULSE
+// ================================================
+
+function playNoise(options = {}) {
+  if (!audioCtx || !sfxGain || sfxVolume <= 0) {
+    return;
+  }
+
+  const {
+    duration = 0.08,
+    volume = 0.1,
+    filter = 2500
+  } = options;
+
+  const buffer = getNoiseBuffer();
+
+  if (!buffer) return;
+
+  const source = audioCtx.createBufferSource();
+  const lowpass = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
+
+  const now = audioCtx.currentTime;
+
+  source.buffer = buffer;
+
+  lowpass.type = 'lowpass';
+  lowpass.frequency.value = filter;
+
+  gain.gain.setValueAtTime(
+    Math.max(0.0001, volume),
+    now
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + duration
+  );
+
+  source.connect(lowpass);
+  lowpass.connect(gain);
+  gain.connect(sfxGain);
+
+  source.start(now);
+  source.stop(now + duration + 0.015);
+}
+
+
+// ================================================
+// 17. PERFECT / GREAT / GOOD HIT SOUND
+// ================================================
+
+function playHitSound(quality = 'PERFECT', lane = 1) {
+  if (!audioCtx) return;
+
+  const laneOffset = [0, 85, 165][lane] || 0;
+
+  if (quality === 'PERFECT') {
+    playTone({
+      frequency: 660 + laneOffset,
+      endFrequency: 980 + laneOffset,
+      duration: 0.105,
+      type: 'sine',
+      volume: 0.18,
+      filter: 6500
+    });
+
+    playTone({
+      frequency: 990 + laneOffset,
+      endFrequency: 1250 + laneOffset,
+      duration: 0.075,
+      type: 'triangle',
+      volume: 0.075,
+      delay: 0.018
+    });
+
+  } else if (quality === 'GREAT') {
+    playTone({
+      frequency: 540 + laneOffset,
+      endFrequency: 770 + laneOffset,
+      duration: 0.105,
+      type: 'triangle',
+      volume: 0.145
+    });
+
+  } else {
+    playTone({
+      frequency: 390 + laneOffset,
+      endFrequency: 510 + laneOffset,
+      duration: 0.095,
+      type: 'sine',
+      volume: 0.11
+    });
+  }
+}
+
+
+// ================================================
+// 18. WRONG BUTTON SOUND
+// ================================================
+
+function playWrongSound() {
+  playTone({
+    frequency: 185,
+    endFrequency: 92,
+    duration: 0.14,
+    type: 'sawtooth',
+    volume: 0.13,
+    filter: 900
+  });
+
+  playNoise({
+    duration: 0.045,
+    volume: 0.055,
+    filter: 1200
+  });
+}
+
+
+// ================================================
+// 19. MISSED TILE SOUND
+// ================================================
+
+function playMissSound() {
+  playTone({
+    frequency: 125,
+    endFrequency: 48,
+    duration: 0.23,
+    type: 'triangle',
+    volume: 0.16,
+    filter: 500
+  });
+
+  playNoise({
+    duration: 0.12,
+    volume: 0.075,
+    filter: 750
+  });
+}
+
+
+// ================================================
+// 20. COMBO SOUND
+// ================================================
+
+function playComboSound(combo = 0) {
+  if (!audioCtx) return;
+
+  if (combo < 5) return;
+
+  const frequency = 450 + Math.min(combo, 50) * 8;
+
+  playTone({
+    frequency,
+    endFrequency: frequency * 1.25,
+    duration: 0.09,
+    type: 'sine',
+    volume: 0.075
+  });
+}
+
+
+// ================================================
+// 21. AUDIO FREQUENCY ANALYSIS
+// ================================================
+
+function getAudioLevels() {
+  if (!analyser || !audioFrequencyData) {
+    return {
+      bass: 0,
+      mid: 0,
+      high: 0,
+      overall: 0
+    };
+  }
+
+  analyser.getByteFrequencyData(audioFrequencyData);
+
+  const data = audioFrequencyData;
+  const length = data.length;
+
+  const bassEnd = Math.floor(length * 0.12);
+  const midEnd = Math.floor(length * 0.48);
+
+  function average(start, end) {
+    let total = 0;
+    let count = 0;
+
+    for (let i = start; i < end; i++) {
+      total += data[i];
+      count++;
+    }
+
+    return count ? total / count / 255 : 0;
+  }
+
+  const bass = average(0, bassEnd);
+  const mid = average(bassEnd, midEnd);
+  const high = average(midEnd, length);
+
+  return {
+    bass,
+    mid,
+    high,
+    overall: (bass + mid + high) / 3
+  };
+}
+
+
+// ================================================
+// 22. AUDIO WAVEFORM
+// ================================================
+
+function getAudioWaveform() {
+  if (!analyser || !audioWaveData) {
+    return null;
+  }
+
+  analyser.getByteTimeDomainData(audioWaveData);
+
+  return audioWaveData;
+}
+
+
+// ================================================
+// 23. AUDIO STATE
+// ================================================
+
+function getAudioState() {
+  return {
+    supported: !!audioCtx,
+    playing: musicPlaying,
+    paused: musicPaused,
+    currentTrack: musicTrackId,
+    currentTime: getMusicTime(),
+    duration: getMusicDuration(),
+    contextState: audioCtx ? audioCtx.state : 'unavailable'
+  };
+}
+
+
+// ================================================
+// 24. AUDIO UNLOCK FOR IOS
+// ================================================
+
+async function unlockAudio() {
+  try {
+    await initAudio({ resume: true });
+
+    playTone({
+      frequency: 220,
+      endFrequency: 220,
+      duration: 0.025,
+      volume: 0.001
+    });
+
+    return true;
+
+  } catch (error) {
+    console.warn('Не удалось активировать аудио:', error);
+    return false;
+  }
+}
+
+
+// ================================================
+// 25. CALLBACK FOR TRACK END
+// ================================================
+
+function setMusicEndCallback(callback) {
+  musicEndCallback =
+    typeof callback === 'function' ? callback : null;
+}
+
+
+// ================================================
+// END OF AUDIO ENGINE
+// ================================================
+
+// ==================================================
+// NIGHT BEAT — MUSIC ANALYSIS ENGINE
+// SPECTRAL FLUX / ONSET DETECTION / BPM / NOTE MAPS
+// ==================================================
+
+// Кэш анализа, чтобы не анализировать один трек повторно.
+const audioAnalysisCache = new Map();
+
+
+// ==================================================
+// 1. DETERMINISTIC STRING HASH
+// ==================================================
+
+function hashString(value) {
+  let hash = 2166136261;
+
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return hash >>> 0;
+}
+
+
+// ==================================================
+// 2. LINEAR RESAMPLING TO MONO
+// ==================================================
+
+function createMonoAnalysisSamples(buffer, targetRate = 11025) {
+  const sourceRate = buffer.sampleRate;
+  const sourceLength = buffer.length;
+
+  const ratio = sourceRate / targetRate;
+  const targetLength = Math.floor(sourceLength / ratio);
+
+  const output = new Float32Array(targetLength);
+  const channelCount = buffer.numberOfChannels;
+
+  const channels = [];
+
+  for (let c = 0; c < channelCount; c++) {
+    channels.push(buffer.getChannelData(c));
+  }
+
+  for (let i = 0; i < targetLength; i++) {
+    const sourcePosition = i * ratio;
+
+    const index = Math.floor(sourcePosition);
+    const fraction = sourcePosition - index;
+
+    let sample = 0;
+
+    for (let c = 0; c < channelCount; c++) {
+      const channel = channels[c];
+
+      const a = channel[index] || 0;
+      const b = channel[Math.min(index + 1, sourceLength - 1)] || 0;
+
+      sample += a + (b - a) * fraction;
+    }
+
+    output[i] = sample / channelCount;
+  }
+
+  return {
+    samples: output,
+    sampleRate: targetRate
+  };
+}
+
+
+// ==================================================
+// 3. FAST FOURIER TRANSFORM
+// ==================================================
+
+function performFFT(real, imag) {
+  const n = real.length;
+
+  // Bit reversal.
+  let j = 0;
+
+  for (let i = 1; i < n; i++) {
+    let bit = n >> 1;
+
+    while (j & bit) {
+      j ^= bit;
+      bit >>= 1;
+    }
+
+    j ^= bit;
+
+    if (i < j) {
+      const tempReal = real[i];
+      real[i] = real[j];
+      real[j] = tempReal;
+
+      const tempImag = imag[i];
+      imag[i] = imag[j];
+      imag[j] = tempImag;
+    }
+  }
+
+  // FFT butterfly stages.
+  for (let length = 2; length <= n; length <<= 1) {
+    const half = length >> 1;
+
+    const angle = -2 * Math.PI / length;
+
+    const stepReal = Math.cos(angle);
+    const stepImag = Math.sin(angle);
+
+    for (let start = 0; start < n; start += length) {
+      let wr = 1;
+      let wi = 0;
+
+      for (let k = 0; k < half; k++) {
+        const even = start + k;
+        const odd = even + half;
+
+        const oddReal =
+          real[odd] * wr - imag[odd] * wi;
+
+        const oddImag =
+          real[odd] * wi + imag[odd] * wr;
+
+        const evenReal = real[even];
+        const evenImag = imag[even];
+
+        real[even] = evenReal + oddReal;
+        imag[even] = evenImag + oddImag;
+
+        real[odd] = evenReal - oddReal;
+        imag[odd] = evenImag - oddImag;
+
+        const nextWr = wr * stepReal - wi * stepImag;
+        const nextWi = wr * stepImag + wi * stepReal;
+
+        wr = nextWr;
+        wi = nextWi;
+      }
+    }
+  }
+}
+
+
+// ==================================================
+// 4. FREQUENCY BAND CALCULATOR
+// ==================================================
+
+function getFrequencyBandEnergy(magnitudes, sampleRate, fftSize) {
+  const binFrequency = sampleRate / fftSize;
+
+  let bass = 0;
+  let mid = 0;
+  let high = 0;
+
+  let bassCount = 0;
+  let midCount = 0;
+  let highCount = 0;
+
+  for (let i = 1; i < magnitudes.length; i++) {
+    const frequency = i * binFrequency;
+    const value = magnitudes[i];
+
+    if (frequency >= 35 && frequency < 160) {
+      bass += value;
+      bassCount++;
+    } else if (frequency >= 160 && frequency < 2500) {
+      mid += value;
+      midCount++;
+    } else if (frequency >= 2500 && frequency < 5000) {
+      high += value;
+      highCount++;
+    }
+  }
+
+  bass = bassCount ? bass / bassCount : 0;
+  mid = midCount ? mid / midCount : 0;
+  high = highCount ? high / highCount : 0;
+
+  const total = bass + mid + high + 0.000001;
+
+  return {
+    bass: bass / total,
+    mid: mid / total,
+    high: high / total,
+    energy: total
+  };
+}
+
+
+// ==================================================
+// 5. PERFORM AUDIO ANALYSIS
+// ==================================================
+
+function analyzeAudioBuffer(buffer) {
+  const cached = audioAnalysisCache.get(buffer);
+
+  if (cached) {
+    return cached;
+  }
+
+  const prepared = createMonoAnalysisSamples(buffer, 11025);
+
+  const samples = prepared.samples;
+  const sampleRate = prepared.sampleRate;
+
+  const fftSize = 1024;
+  const hopSize = 512;
+
+  const frameCount = Math.max(
+    1,
+    Math.floor((samples.length - fftSize) / hopSize) + 1
+  );
+
+  const real = new Float32Array(fftSize);
+  const imag = new Float32Array(fftSize);
+  const previousMagnitudes = new Float32Array(fftSize / 2);
+
+  const hann = new Float32Array(fftSize);
+
+  for (let i = 0; i < fftSize; i++) {
+    hann[i] = 0.5 * (
+      1 - Math.cos(2 * Math.PI * i / (fftSize - 1))
+    );
+  }
+
+  const frames = [];
+  const fluxValues = [];
+
+  for (let frame = 0; frame < frameCount; frame++) {
+    const start = frame * hopSize;
+
+    let squareSum = 0;
+
+    for (let i = 0; i < fftSize; i++) {
+      const sample = samples[start + i] || 0;
+
+      squareSum += sample * sample;
+
+      real[i] = sample * hann[i];
+      imag[i] = 0;
+    }
+
+    performFFT(real, imag);
+
+    const magnitudes = new Float32Array(fftSize / 2);
+
+    let flux = 0;
+    let magnitudeTotal = 0;
+
+    for (let i = 1; i < fftSize / 2; i++) {
+      const magnitude = Math.sqrt(
+        real[i] * real[i] + imag[i] * imag[i]
+      ) / fftSize;
+
+      magnitudes[i] = magnitude;
+
+      magnitudeTotal += magnitude;
+
+      const difference = magnitude - previousMagnitudes[i];
+
+      if (difference > 0) {
+        flux += difference;
+      }
+    }
+
+    const bands = getFrequencyBandEnergy(
+      magnitudes,
+      sampleRate,
+      fftSize
+    );
+
+    const rms = Math.sqrt(squareSum / fftSize);
+
+    const frameData = {
+      time: (start + fftSize / 2) / sampleRate,
+      rms,
+      flux,
+      bass: bands.bass,
+      mid: bands.mid,
+      high: bands.high,
+      energy: bands.energy
+    };
+
+    frames.push(frameData);
+    fluxValues.push(flux);
+
+    for (let i = 0; i < magnitudes.length; i++) {
+      previousMagnitudes[i] = magnitudes[i];
+    }
+  }
+
+  const analysis = {
+    duration: buffer.duration,
+    sampleRate,
+    frames,
+    fluxValues,
+    frameStep: hopSize / sampleRate,
+    bpm: null,
+    onsets: []
+  };
+
+  analysis.bpm = estimateBPM(analysis);
+
+  analysis.onsets = detectMusicalOnsets(analysis);
+
+  audioAnalysisCache.set(buffer, analysis);
+
+  return analysis;
+}
+
+
+// ==================================================
+// 6. ARRAY AVERAGE
+// ==================================================
+
+function arrayAverage(values) {
+  if (!values.length) return 0;
+
+  let sum = 0;
+
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i];
+  }
+
+  return sum / values.length;
+}
+
+
+// ==================================================
+// 7. ARRAY STANDARD DEVIATION
+// ==================================================
+
+function arrayDeviation(values, average) {
+  if (!values.length) return 0;
+
+  let squareSum = 0;
+
+  for (let i = 0; i < values.length; i++) {
+    const difference = values[i] - average;
+    squareSum += difference * difference;
+  }
+
+  return Math.sqrt(squareSum / values.length);
+}
+
+
+// ==================================================
+// 8. SPECTRAL FLUX SMOOTHING
+// ==================================================
+
+function smoothSignal(values, radius = 2) {
+  const result = new Float32Array(values.length);
+
+  for (let i = 0; i < values.length; i++) {
+    let sum = 0;
+    let count = 0;
+
+    for (
+      let j = Math.max(0, i - radius);
+      j <= Math.min(values.length - 1, i + radius);
+      j++
+    ) {
+      const weight = 1 / (1 + Math.abs(i - j));
+
+      sum += values[j] * weight;
+      count += weight;
+    }
+
+    result[i] = count ? sum / count : 0;
+  }
+
+  return result;
+}
+
+
+// ==================================================
+// 9. DETECT MUSICAL ONSETS
+// ==================================================
+
+function detectMusicalOnsets(analysis) {
+  const flux = smoothSignal(analysis.fluxValues, 2);
+
+  const globalMean = arrayAverage(flux);
+  const globalStd = arrayDeviation(flux, globalMean);
+
+  const candidates = [];
+
+  const localRadius = 24;
+
+  for (let i = 2; i < flux.length - 2; i++) {
+    const value = flux[i];
+
+    let localSum = 0;
+    let localCount = 0;
+
+    for (
+      let j = Math.max(0, i - localRadius);
+      j < i;
+      j++
+    ) {
+      localSum += flux[j];
+      localCount++;
+    }
+
+    const localMean = localCount
+      ? localSum / localCount
+      : globalMean;
+
+    const threshold = Math.max(
+      globalMean + globalStd * 0.12,
+      localMean * 1.28
+    );
+
+    const isPeak =
+      value > flux[i - 1] &&
+      value >= flux[i + 1] &&
+      value >= threshold;
+
+    if (!isPeak) continue;
+
+    const frame = analysis.frames[i];
+
+    candidates.push({
+      time: frame.time,
+      strength: value,
+      rms: frame.rms,
+      bass: frame.bass,
+      mid: frame.mid,
+      high: frame.high
+    });
+  }
+
+  // Remove excessively close detections.
+  // Keep the strongest onset in each short interval.
+
+  const filtered = [];
+
+  for (const candidate of candidates) {
+    const previous = filtered[filtered.length - 1];
+
+    if (!previous) {
+      filtered.push(candidate);
+      continue;
+    }
+
+    const distance = candidate.time - previous.time;
+
+    if (distance < 0.12) {
+      if (candidate.strength > previous.strength) {
+        filtered[filtered.length - 1] = candidate;
+      }
+    } else {
+      filtered.push(candidate);
+    }
+  }
+
+  // Fallback: use distinct energy peaks if spectral flux
+  // is too weak to produce a usable event list.
+
+  if (filtered.length < 4) {
+    const fallback = [];
+
+    for (let i = 2; i < analysis.frames.length - 2; i++) {
+      const current = analysis.frames[i];
+      const previous = analysis.frames[i - 1];
+      const next = analysis.frames[i + 1];
+
+      if (
+        current.rms > previous.rms &&
+        current.rms >= next.rms
+      ) {
+        fallback.push({
+          time: current.time,
+          strength: current.rms,
+          rms: current.rms,
+          bass: current.bass,
+          mid: current.mid,
+          high: current.high
+        });
+      }
+    }
+
+    fallback.sort((a, b) => b.strength - a.strength);
+
+    const selected = [];
+
+    for (const event of fallback) {
+      if (
+        selected.every(
+          existing => Math.abs(existing.time - event.time) > 0.18
+        )
+      ) {
+        selected.push(event);
+      }
+
+      if (selected.length >= 10000) break;
+    }
+
+    selected.sort((a, b) => a.time - b.time);
+
+    if (selected.length > filtered.length) {
+      return selected;
+    }
+  }
+
+  return filtered;
+}
+
+
+// ==================================================
+// 10. BPM ESTIMATION
+// ==================================================
+
+function estimateBPM(analysis) {
+  const signal = analysis.frames.map(frame => frame.rms);
+
+  if (signal.length < 50) return null;
+
+  const mean = arrayAverage(signal);
+
+  for (let i = 0; i < signal.length; i++) {
+    signal[i] -= mean;
+  }
+
+  const step = analysis.frameStep;
+
+  let bestBPM = null;
+  let bestScore = -Infinity;
+
+  for (let bpm = 60; bpm <= 180; bpm++) {
+    const beatInterval = 60 / bpm;
+    const lag = Math.round(beatInterval / step);
+
+    if (lag < 2 || lag >= signal.length / 2) continue;
+
+    let correlation = 0;
+    let normA = 0;
+    let normB = 0;
+
+    for (let i = lag; i < signal.length; i++) {
+      const a = signal[i];
+      const b = signal[i - lag];
+
+      correlation += a * b;
+      normA += a * a;
+      normB += b * b;
+    }
+
+    const denominator = Math.sqrt(normA * normB);
+
+    if (!denominator) continue;
+
+    const score = correlation / denominator;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestBPM = bpm;
+    }
+  }
+
+  if (bestScore < 0.055) return null;
+
+  return bestBPM;
+}
+
+
+// ==================================================
+// 11. SELECT EVENLY DISTRIBUTED EVENTS
+// ==================================================
+
+function selectEvenly(events, ratio) {
+  if (!events.length) return [];
+
+  const count = Math.max(
+    1,
+    Math.min(
+      events.length,
+      Math.round(events.length * ratio)
+    )
+  );
+
+  if (count >= events.length) {
+    return events.slice();
+  }
+
+  const selected = [];
+
+  for (let i = 0; i < count; i++) {
+    const position = Math.floor(
+      ((i + 0.5) * events.length) / count
+    );
+
+    selected.push(events[position]);
+  }
+
+  return selected;
+}
+
+
+// ==================================================
+// 12. DETERMINE LANE FROM FREQUENCIES
+// ==================================================
+
+function chooseMusicalLane(event, random) {
+  const weights = [
+    0.3 + event.bass * 2.5,
+    0.3 + event.mid * 2.5,
+    0.3 + event.high * 2.5
+  ];
+
+  const total = weights[0] + weights[1] + weights[2];
+
+  let target = random() * total;
+
+  for (let lane = 0; lane < 3; lane++) {
+    target -= weights[lane];
+
+    if (target <= 0) {
+      return lane;
+    }
+  }
+
+  return 1;
+}
+
+
+// ==================================================
+// 13. BUILD LANE GROUPS
+// ==================================================
+
+function createLaneGroups(events, random, settings) {
+  const groups = [];
+
+  for (const event of events) {
+    const lane = chooseMusicalLane(event, random);
+
+    const previous = groups[groups.length - 1];
+
+    if (
+      previous &&
+      event.time - previous.time <= 0.055
+    ) {
+      if (!previous.lanes.includes(lane)) {
+        previous.lanes.push(lane);
+      }
+
+      previous.strength = Math.max(
+        previous.strength,
+        event.strength
+      );
+
+      continue;
+    }
+
+    groups.push({
+      time: event.time,
+      strength: event.strength,
+      rms: event.rms,
+      bass: event.bass,
+      mid: event.mid,
+      high: event.high,
+      lanes: [lane]
+    });
+  }
+
+  // Generate simultaneous combinations only when
+  // the music contains a sufficiently strong accent.
+
+  for (const group of groups) {
+    const accent = group.strength;
+
+    const strongAccent = accent > settings.accentThreshold;
+
+    if (
+      group.lanes.length === 1 &&
+      strongAccent &&
+      random() < settings.doubles
+    ) {
+      const options = [0, 1, 2].filter(
+        lane => !group.lanes.includes(lane)
+      );
+
+      const secondLane = options[
+        Math.floor(random() * options.length)
+      ];
+
+      group.lanes.push(secondLane);
+    }
+
+    if (
+      group.lanes.length === 2 &&
+      strongAccent &&
+      settings.triples > 0 &&
+      random() < settings.triples
+    ) {
+      const remaining = [0, 1, 2].find(
+        lane => !group.lanes.includes(lane)
+      );
+
+      if (remaining !== undefined) {
+        group.lanes.push(remaining);
+      }
+    }
+
+    group.lanes.sort((a, b) => a - b);
+  }
+
+  return groups;
+}
+
+
+// ==================================================
+// 14. LIMIT EVENT DENSITY
+// ==================================================
+
+function limitEventDensity(groups, minGap) {
+  if (!groups.length) return [];
+
+  const result = [];
+
+  for (const group of groups) {
+    const previous = result[result.length - 1];
+
+    if (!previous) {
+      result.push(group);
+      continue;
+    }
+
+    const distance = group.time - previous.time;
+
+    if (distance >= minGap) {
+      result.push(group);
+      continue;
+    }
+
+    // Preserve the more musically important event.
+    if (group.strength > previous.strength) {
+      result[result.length - 1] = group;
+    }
+  }
+
+  return result;
+}
+
+
+// ==================================================
+// 15. BUILD DIFFICULTY CHART
+// ==================================================
+
+function buildDifficultyChart(analysis, song, difficultyId) {
+  const settings = difficulties[difficultyId];
+
+  if (!settings) {
+    throw new Error('Неизвестная сложность');
+  }
+
+  const randomSeed = hashString(
+    song.id + ':' + difficultyId + ':' +
+    Math.round(analysis.duration * 100)
+  );
+
+  const random = seeded(randomSeed);
+
+  if (!analysis.onsets.length) {
+    return [];
+  }
+
+  const selectedEvents = selectEvenly(
+    analysis.onsets,
+    settings.ratio
+  );
+
+  const maximumStrength = Math.max(
+    0.000001,
+    ...analysis.onsets.map(event => event.strength)
+  );
+
+  const accentThreshold = maximumStrength * (
+    difficultyId === 'easy' ? 0.76 :
+    difficultyId === 'normal' ? 0.61 :
+    difficultyId === 'hard' ? 0.48 :
+    0.37
+  );
+
+  const groups = createLaneGroups(
+    selectedEvents,
+    random,
+    {
+      ...settings,
+      accentThreshold
+    }
+  );
+
+  const spaced = limitEventDensity(
+    groups,
+    settings.minGap
+  );
+
+  return spaced.map((event, index) => ({
+    id: `${song.id}-${difficultyId}-${index}`,
+    time: event.time,
+    lanes: event.lanes.slice(),
+    strength: event.strength,
+    rms: event.rms,
+    state: 'pending'
+  }));
+}
+
+
+// ==================================================
+// 16. PREPARE CHART FOR SELECTED TRACK
+// ==================================================
+
+async function prepareChart(song, difficultyId) {
+  if (!song) {
+    throw new Error('Композиция не выбрана');
+  }
+
+  setText('loadingNote', 'ANALYZING MUSIC...');
+
+  const buffer = await loadSongBuffer(song);
+
+  const analysis = analyzeAudioBuffer(buffer);
+
+  const generated = buildDifficultyChart(
+    analysis,
+    song,
+    difficultyId
+  );
+
+  chart = generated;
+
+  chartInfo = {
+    bpm: analysis.bpm,
+    duration: analysis.duration,
+    noteCount: generated.length,
+    notesPerMinute: analysis.duration > 0
+      ? generated.length / (analysis.duration / 60)
+      : 0,
+    speed: difficulties[difficultyId].speed,
+    window: difficulties[difficultyId].window,
+    difficulty: difficultyId,
+    sourceOnsets: analysis.onsets.length
+  };
+
+  setText(
+    'loadingNote',
+    generated.length
+      ? `READY · ${generated.length} NOTES`
+      : 'NO MUSICAL EVENTS DETECTED'
+  );
+
+  return {
+    chart,
+    info: chartInfo,
+    analysis
+  };
+}
+
+
+// ==================================================
+// 17. PREPARE CHART FOR CURRENT SELECTION
+// ==================================================
+
+async function prepareSelectedChart() {
+  return prepareChart(
+    selectedSong,
+    selectedDifficulty
+  );
+}
+
+
+// ==================================================
+// 18. CHART SUMMARY
+// ==================================================
+
+function getChartSummary() {
+  return {
+    song: selectedSong ? selectedSong.title : '',
+    difficulty: chartInfo.difficulty || selectedDifficulty,
+    notes: chartInfo.noteCount || 0,
+    bpm: chartInfo.bpm,
+    duration: chartInfo.duration || 0,
+    notesPerMinute: chartInfo.notesPerMinute || 0,
+    speed: chartInfo.speed || 0,
+    timingWindow: chartInfo.window || 0
+  };
+}
+
+
+// ==================================================
+// END OF PART 5 — MUSIC ANALYSIS
+// ==================================================
+
+// ==================================================
+// NIGHT BEAT — GAMEPLAY ENGINE
+// THREE LANES / NOTES / HIT DETECTION / SCORING
+// ==================================================
+
+
+// ==================================================
+// 1. GAME CONFIGURATION
+// ==================================================
+
+const GAME_CONFIG = {
+  laneCount: 3,
+
+  spawnTop: 0.055,
+  hitLine: 0.81,
+
+  tileWidth: 0.70,
+  tileHeight: 0.105,
+
+  simultaneousTolerance: 0.075,
+
+  perfectRatio: 0.25,
+  greatRatio: 0.55,
+
+  score: {
+    PERFECT: 100,
+    GREAT: 75,
+    GOOD: 50,
+    MISS: 0
+  },
+
+  comboMultiplier: 0.025,
+  maximumMultiplier: 2
+};
+
+
+// ==================================================
+// 2. INITIALIZE GAME STATISTICS
+// ==================================================
+
+function createGameStats() {
+  return {
+    score: 0,
+
+    combo: 0,
+    maxCombo: 0,
+
+    perfect: 0,
+    great: 0,
+    good: 0,
+    miss: 0,
+
+    totalJudged: 0,
+    totalNotes: 0,
+
+    accuracyPoints: 0,
+    accuracyPossible: 0,
+
+    startedAt: 0,
+    finished: false
+  };
+}
+
+
+// ==================================================
+// 3. PREPARE NOTE GROUPS
+// ==================================================
+
+function prepareGameNotes(sourceChart) {
+  return sourceChart.map(event => ({
+    id: event.id,
+
+    time: event.time,
+    lanes: event.lanes.slice(),
+
+    strength: event.strength || 0,
+
+    hitLanes: [],
+    missLanes: [],
+
+    state: 'pending'
+  }));
+}
+
+
+// ==================================================
+// 4. COUNT ALL INDIVIDUAL NOTES
+// ==================================================
+
+function countGameNotes(notes) {
+  return notes.reduce(
+    (total, event) => total + event.lanes.length,
+    0
+  );
+}
+
+
+// ==================================================
+// 5. GET ACTIVE DIFFICULTY SETTINGS
+// ==================================================
+
+function getActiveDifficulty() {
+  return difficulties[selectedDifficulty] ||
+    difficulties.easy;
+}
+
+
+// ==================================================
+// 6. CALCULATE EFFECTIVE MUSIC TIME
+// ==================================================
+
+function getEffectiveMusicTime() {
+  const calibration = $('calibration')
+    ? Number($('calibration').value) / 1000
+    : 0;
+
+  return getMusicTime() + calibration;
+}
+
+
+// ==================================================
+// 7. GET HIT QUALITY
+// ==================================================
+
+function getHitQuality(errorSeconds) {
+  const settings = getActiveDifficulty();
+
+  const windowSeconds = settings.window / 1000;
+  const error = Math.abs(errorSeconds);
+
+  if (error <= windowSeconds * GAME_CONFIG.perfectRatio) {
+    return 'PERFECT';
+  }
+
+  if (error <= windowSeconds * GAME_CONFIG.greatRatio) {
+    return 'GREAT';
+  }
+
+  if (error <= windowSeconds) {
+    return 'GOOD';
+  }
+
+  return 'MISS';
+}
+
+
+// ==================================================
+// 8. ACCURACY CALCULATION
+// ==================================================
+
+function calculateAccuracy() {
+  if (!game || !game.stats) return 100;
+
+  const stats = game.stats;
+
+  if (stats.accuracyPossible <= 0) return 100;
+
+  return (
+    stats.accuracyPoints /
+    stats.accuracyPossible
+  ) * 100;
+}
+
+
+// ==================================================
+// 9. UPDATE GAME HUD
+// ==================================================
+
+function updateGameHUD() {
+  if (!game) return;
+
+  const stats = game.stats;
+
+  setText('scoreHud', String(stats.score));
+  setText('comboHud', String(stats.combo));
+
+  setText(
+    'accuracyHud',
+    calculateAccuracy().toFixed(1) + '%'
+  );
+
+  const current = getMusicTime();
+  const duration = getMusicDuration();
+
+  setText(
+    'progressText',
+    `${formatTime(current)} / ${formatTime(duration)}`
+  );
+
+  setText(
+    'difficultyHud',
+    difficulties[selectedDifficulty].label
+  );
+}
+
+
+// ==================================================
+// 10. REGISTER SUCCESSFUL HIT
+// ==================================================
+
+function registerSuccessfulHit(event, lane, quality, error) {
+  if (!game || game.finished) return;
+
+  if (event.hitLanes.includes(lane)) return;
+  if (event.missLanes.includes(lane)) return;
+
+  event.hitLanes.push(lane);
+
+  const stats = game.stats;
+
+  stats.totalJudged++;
+
+  const points = GAME_CONFIG.score[quality];
+
+  const multiplier = Math.min(
+    GAME_CONFIG.maximumMultiplier,
+    1 + stats.combo * GAME_CONFIG.comboMultiplier
+  );
+
+  stats.score += Math.round(points * multiplier);
+
+  stats.accuracyPossible += 100;
+
+  if (quality === 'PERFECT') {
+    stats.accuracyPoints += 100;
+    stats.perfect++;
+
+  } else if (quality === 'GREAT') {
+    stats.accuracyPoints += 75;
+    stats.great++;
+
+  } else {
+    stats.accuracyPoints += 50;
+    stats.good++;
+  }
+
+  stats.combo++;
+
+  stats.maxCombo = Math.max(
+    stats.maxCombo,
+    stats.combo
+  );
+
+  playHitSound(quality, lane);
+
+  if (stats.combo > 0 && stats.combo % 10 === 0) {
+    playComboSound(stats.combo);
+  }
+
+  showJudgement(quality);
+
+  createHitParticles(lane, quality);
+
+  flashLaneButton(lane);
+
+  event.state = getEventState(event);
+
+  updateGameHUD();
+}
+
+
+// ==================================================
+// 11. REGISTER MISS
+// ==================================================
+
+function registerMiss(event, lane) {
+  if (!game || game.finished) return;
+
+  if (event.hitLanes.includes(lane)) return;
+  if (event.missLanes.includes(lane)) return;
+
+  event.missLanes.push(lane);
+
+  event.state = getEventState(event);
+
+  const stats = game.stats;
+
+  stats.totalJudged++;
+  stats.totalNotes++;
+
+  stats.miss++;
+  stats.combo = 0;
+
+  stats.accuracyPossible += 100;
+
+  playMissSound();
+
+  showJudgement('MISS');
+
+  createMissParticles(lane);
+
+  updateGameHUD();
+}
+
+
+// ==================================================
+// 12. GET GROUP EVENT STATE
+// ==================================================
+
+function getEventState(event) {
+  const resolved =
+    event.hitLanes.length + event.missLanes.length;
+
+  if (resolved >= event.lanes.length) {
+    return event.missLanes.length > 0
+      ? 'miss'
+      : 'hit';
+  }
+
+  if (event.hitLanes.length > 0) {
+    return 'partial';
+  }
+
+  return 'pending';
+}
+
+
+// ==================================================
+// 13. FIND BEST NOTE FOR LANE
+// ==================================================
+
+function findTargetNote(lane, currentTime) {
+  if (!game) return null;
+
+  const settings = getActiveDifficulty();
+  const allowedWindow = settings.window / 1000;
+
+  let best = null;
+  let smallestError = Infinity;
+
+  for (const event of game.notes) {
+    if (!event.lanes.includes(lane)) continue;
+
+    if (event.hitLanes.includes(lane)) continue;
+    if (event.missLanes.includes(lane)) continue;
+
+    const error = currentTime - event.time;
+    const absoluteError = Math.abs(error);
+
+    if (absoluteError > allowedWindow) continue;
+
+    if (absoluteError < smallestError) {
+      smallestError = absoluteError;
+
+      best = {
+        event,
+        lane,
+        error
+      };
+    }
+  }
+
+  return best;
+}
+
+
+// ==================================================
+// 14. PROCESS PLAYER INPUT
+// ==================================================
+
+function processLaneInput(lane) {
+  if (!game || game.finished || game.paused) return;
+
+  if (!Number.isInteger(lane) || lane < 0 || lane > 2) {
+    return;
+  }
+
+  const currentTime = getEffectiveMusicTime();
+
+  const target = findTargetNote(lane, currentTime);
+
+  if (!target) {
+    playWrongSound();
+
+    showJudgement('MISS');
+
+    createMissParticles(lane);
+
+    return;
+  }
+
+  const quality = getHitQuality(target.error);
+
+  if (quality === 'MISS') {
+    playWrongSound();
+    return;
+  }
+
+  registerSuccessfulHit(
+    target.event,
+    lane,
+    quality,
+    target.error
+  );
+}
+
+
+// ==================================================
+// 15. CHECK MISSED NOTES
+// ==================================================
+
+function updateMissedNotes(currentTime) {
+  if (!game || game.finished) return;
+
+  const settings = getActiveDifficulty();
+  const allowedWindow = settings.window / 1000;
+
+  for (const event of game.notes) {
+    if (event.state === 'hit' || event.state === 'miss') {
+      continue;
+    }
+
+    const deadline = event.time + allowedWindow;
+
+    if (currentTime <= deadline) continue;
+
+    for (const lane of event.lanes) {
+      if (event.hitLanes.includes(lane)) continue;
+      if (event.missLanes.includes(lane)) continue;
+
+      registerMiss(event, lane);
+    }
+
+    event.state = getEventState(event);
+  }
+}
+
+
+// ==================================================
+// 16. JUDGEMENT VISUAL EFFECT
+// ==================================================
+
+let judgementTimeout = null;
+
+function showJudgement(text) {
+  const element = $('judgement');
+
+  if (!element) return;
+
+  element.textContent = text;
+
+  element.classList.remove('show');
+
+  // Restart CSS animation.
+  void element.offsetWidth;
+
+  element.classList.add('show');
+
+  if (judgementTimeout) {
+    clearTimeout(judgementTimeout);
+  }
+
+  judgementTimeout = setTimeout(() => {
+    element.classList.remove('show');
+  }, 700);
+}
+
+
+// ==================================================
+// 17. LANE BUTTON VISUAL FEEDBACK
+// ==================================================
+
+function flashLaneButton(lane) {
+  const button = document.querySelector(
+    `.lane-btn[data-lane="${lane}"]`
+  );
+
+  if (!button) return;
+
+  button.classList.add('pressed', 'good');
+
+  const oldTimer = pressedTimers.get(lane);
+
+  if (oldTimer) {
+    clearTimeout(oldTimer);
+  }
+
+  const timer = setTimeout(() => {
+    button.classList.remove('pressed', 'good');
+    pressedTimers.delete(lane);
+  }, 100);
+
+  pressedTimers.set(lane, timer);
+}
+
+
+// ==================================================
+// 18. RELEASE LANE BUTTON
+// ==================================================
+
+function releaseLaneButton(lane) {
+  const button = document.querySelector(
+    `.lane-btn[data-lane="${lane}"]`
+  );
+
+  if (!button) return;
+
+  button.classList.remove('pressed');
+}
+
+
+// ==================================================
+// 19. HIT PARTICLES
+// ==================================================
+
+function createHitParticles(lane, quality) {
+  if (!game) return;
+
+  const centerX = playW * ((lane + .5) / 3);
+  const centerY = playH * GAME_CONFIG.hitLine;
+
+  const amount = quality === 'PERFECT' ? 18 : 10;
+
+  for (let i = 0; i < amount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+
+    const speed = 60 + Math.random() * 210;
+
+    particles.push({
+      x: centerX,
+      y: centerY,
+
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+
+      life: 0.35 + Math.random() * 0.3,
+      maxLife: 0.65,
+
+      size: 2 + Math.random() * 4,
+
+      color: quality === 'PERFECT'
+        ? 'rgba(230,255,247,'
+        : quality === 'GREAT'
+          ? 'rgba(210,225,255,'
+          : 'rgba(255,230,190,'
+    });
+  }
+}
+
+
+// ==================================================
+// 20. MISS PARTICLES
+// ==================================================
+
+function createMissParticles(lane) {
+  const x = playW * ((lane + .5) / 3);
+  const y = playH * GAME_CONFIG.hitLine;
+
+  for (let i = 0; i < 7; i++) {
+    particles.push({
+      x,
+      y,
+
+      vx: (Math.random() - .5) * 90,
+      vy: -30 - Math.random() * 80,
+
+      life: 0.3,
+      maxLife: 0.3,
+
+      size: 3 + Math.random() * 3,
+
+      color: 'rgba(255,115,105,'
+    });
+  }
+}
+
+
+// ==================================================
+// 21. UPDATE PARTICLES
+// ==================================================
+
+function updateGameplayParticles(deltaTime) {
+  const dt = Math.min(deltaTime, 0.05);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const particle = particles[i];
+
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+
+    particle.vx *= 0.985;
+    particle.vy *= 0.985;
+
+    particle.life -= dt;
+
+    if (particle.life <= 0) {
+      particles.splice(i, 1);
+    }
+  }
+}
+
+
+// ==================================================
+// 22. DRAW PARTICLES
+// ==================================================
+
+function drawGameplayParticles() {
+  if (!playCtx) return;
+
+  for (const particle of particles) {
+    const alpha = clamp(
+      particle.life / particle.maxLife,
+      0,
+      1
+    );
+
+    playCtx.fillStyle =
+      particle.color + alpha + ')';
+
+    playCtx.beginPath();
+
+    playCtx.arc(
+      particle.x,
+      particle.y,
+      particle.size * alpha,
+      0,
+      Math.PI * 2
+    );
+
+    playCtx.fill();
+  }
+}
+
+
+// ==================================================
+// 23. GET LANE SCREEN COORDINATES
+// ==================================================
+
+function getLaneGeometry(lane, y) {
+  const center = playW * 0.5;
+  const normalizedY = clamp(y / playH, 0, 1);
+
+  const perspective = lerp(
+    0.44,
+    1,
+    normalizedY
+  );
+
+  const spread = playW * 0.38 * perspective;
+
+  const laneCenters = [
+    center - spread,
+    center,
+    center + spread
+  ];
+
+  const tileWidth = playW * (
+    GAME_CONFIG.tileWidth * perspective / 3
+  );
+
+  const tileHeight = playH * (
+    GAME_CONFIG.tileHeight * (.55 + normalizedY * .45)
+  );
+
+  return {
+    center: laneCenters[lane],
+    width: Math.max(18, tileWidth),
+    height: Math.max(12, tileHeight),
+    perspective
+  };
+}
+
+
+// ==================================================
+// 24. DRAW GAME BACKGROUND
+// ==================================================
+
+function drawPlayfieldBackground(ctx, w, h) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+
+  gradient.addColorStop(0, 'rgba(5,8,13,.08)');
+  gradient.addColorStop(.55, 'rgba(7,9,13,.18)');
+  gradient.addColorStop(1, 'rgba(0,0,0,.42)');
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+
+  const centerX = w * .5;
+
+  const glow = ctx.createRadialGradient(
+    centerX,
+    h * .75,
+    2,
+    centerX,
+    h * .75,
+    w * .65
+  );
+
+  glow.addColorStop(0, 'rgba(235,240,255,.09)');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, w, h);
+}
+
+
+// ==================================================
+// 25. DRAW THREE PERSPECTIVE LANES
+// ==================================================
+
+function drawLanes(ctx, w, h) {
+  const centerX = w * .5;
+  const topY = h * 0.04;
+  const bottomY = h;
+
+  const topSpread = w * .20;
+  const bottomSpread = w * .41;
+
+  for (let lane = 0; lane < 3; lane++) {
+    const topX =
+      centerX + (lane - 1) * topSpread;
+
+    const bottomX =
+      centerX + (lane - 1) * bottomSpread;
+
+    const topWidth = w * .145;
+    const bottomWidth = w * .29;
+
+    const leftTop = topX - topWidth * .5;
+    const rightTop = topX + topWidth * .5;
+
+    const leftBottom = bottomX - bottomWidth * .5;
+    const rightBottom = bottomX + bottomWidth * .5;
+
+    const laneGradient = ctx.createLinearGradient(
+      0,
+      topY,
+      0,
+      bottomY
+    );
+
+    laneGradient.addColorStop(0, 'rgba(255,255,255,.012)');
+    laneGradient.addColorStop(.75, 'rgba(255,255,255,.045)');
+    laneGradient.addColorStop(1, 'rgba(255,255,255,.09)');
+
+    polygon(ctx, [
+      [leftTop, topY],
+      [rightTop, topY],
+      [rightBottom, bottomY],
+      [leftBottom, bottomY]
+    ]);
+
+    ctx.fillStyle = laneGradient;
+    ctx.fill();
+
+    // Lane borders.
+    ctx.strokeStyle = 'rgba(255,255,255,.17)';
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(leftTop, topY);
+    ctx.lineTo(leftBottom, bottomY);
+
+    ctx.moveTo(rightTop, topY);
+    ctx.lineTo(rightBottom, bottomY);
+
+    ctx.stroke();
+
+    // Subtle lane center indicator.
+    ctx.strokeStyle = 'rgba(255,255,255,.045)';
+    ctx.setLineDash([6, 14]);
+
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(bottomX, bottomY);
+
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Outer perspective edges.
+  ctx.strokeStyle = 'rgba(255,255,255,.1)';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(centerX - topSpread * 1.7, topY);
+  ctx.lineTo(centerX - bottomSpread * 1.3, bottomY);
+
+  ctx.moveTo(centerX + topSpread * 1.7, topY);
+  ctx.lineTo(centerX + bottomSpread * 1.3, bottomY);
+
+  ctx.stroke();
+}
+
+
+// ==================================================
+// 26. DRAW HIT LINE
+// ==================================================
+
+function drawHitLine(ctx, w, h) {
+  const y = h * GAME_CONFIG.hitLine;
+
+  ctx.save();
+
+  ctx.shadowColor = 'rgba(220,240,255,.8)';
+  ctx.shadowBlur = 18;
+
+  const gradient = ctx.createLinearGradient(
+    0,
+    y,
+    w,
+    y
+  );
+
+  gradient.addColorStop(0, 'rgba(255,255,255,.04)');
+  gradient.addColorStop(.5, 'rgba(255,255,255,.95)');
+  gradient.addColorStop(1, 'rgba(255,255,255,.04)');
+
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(w * .08, y);
+  ctx.lineTo(w * .92, y);
+
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 27. DRAW SINGLE TILE
+// ==================================================
+
+function drawTile(ctx, lane, y, strength, progress) {
+  const geometry = getLaneGeometry(lane, y);
+
+  const x = geometry.center;
+  const width = geometry.width;
+  const height = geometry.height;
+
+  const left = x - width / 2;
+  const top = y - height / 2;
+
+  const glowStrength = clamp(strength * 4, .25, 1);
+
+  ctx.save();
+
+  // Shadow.
+  ctx.shadowColor = 'rgba(220,235,255,.42)';
+  ctx.shadowBlur = 12 * glowStrength;
+  ctx.shadowOffsetY = 4;
+
+  const gradient = ctx.createLinearGradient(
+    left,
+    top,
+    left,
+    top + height
+  );
+
+  gradient.addColorStop(0, '#ffffff');
+  gradient.addColorStop(.14, '#dce4ef');
+  gradient.addColorStop(.52, '#78899d');
+  gradient.addColorStop(1, '#28313f');
+
+  roundedRect(
+    ctx,
+    left,
+    top,
+    width,
+    height,
+    Math.min(12, height * .25)
+  );
+
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  // Bright upper edge.
+  ctx.strokeStyle = 'rgba(255,255,255,.82)';
+  ctx.lineWidth = Math.max(1, geometry.perspective * 1.6);
+
+  ctx.beginPath();
+  ctx.moveTo(left + 7, top + 2);
+  ctx.lineTo(left + width - 7, top + 2);
+  ctx.stroke();
+
+  // Inner surface reflection.
+  const reflection = ctx.createLinearGradient(
+    left,
+    top,
+    left + width,
+    top + height
+  );
+
+  reflection.addColorStop(0, 'rgba(255,255,255,.38)');
+  reflection.addColorStop(.5, 'rgba(255,255,255,.02)');
+  reflection.addColorStop(1, 'rgba(255,255,255,.14)');
+
+  roundedRect(
+    ctx,
+    left + 3,
+    top + 3,
+    width - 6,
+    height - 6,
+    Math.min(9, height * .2)
+  );
+
+  ctx.fillStyle = reflection;
+  ctx.fill();
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 28. DRAW ALL ACTIVE NOTES
+// ==================================================
+
+function drawNotes(ctx, currentTime) {
+  if (!game) return;
+
+  const settings = getActiveDifficulty();
+
+  const hitY = playH * GAME_CONFIG.hitLine;
+  const spawnY = playH * GAME_CONFIG.spawnTop;
+
+  for (const event of game.notes) {
+    if (
+      event.state === 'hit' ||
+      event.state === 'miss'
+    ) {
+      continue;
+    }
+
+    const remaining = event.time - currentTime;
+
+    // Calculate distance in pixels from hit line.
+    const y = hitY - remaining * settings.speed;
+
+    if (y < spawnY - 100 || y > hitY + 100) {
+      continue;
+    }
+
+    const progress = clamp(
+      (y - spawnY) / (hitY - spawnY),
+      0,
+      1
+    );
+
+    for (const lane of event.lanes) {
+      if (event.hitLanes.includes(lane)) continue;
+      if (event.missLanes.includes(lane)) continue;
+
+      drawTile(
+        ctx,
+        lane,
+        y,
+        event.strength,
+        progress
+      );
+    }
+  }
+}
+
+
+// ==================================================
+// 29. DRAW MUSICAL BEAT RESPONSE
+// ==================================================
+
+function drawBeatResponse(ctx, w, h) {
+  const levels = getAudioLevels();
+
+  const intensity = clamp(
+    levels.bass * .65 +
+    levels.mid * .25 +
+    levels.high * .1,
+    0,
+    1
+  );
+
+  if (intensity < .025) return;
+
+  const gradient = ctx.createRadialGradient(
+    w * .5,
+    h * .82,
+    0,
+    w * .5,
+    h * .82,
+    w * .65
+  );
+
+  gradient.addColorStop(
+    0,
+    `rgba(210,230,255,${intensity * .10})`
+  );
+
+  gradient.addColorStop(
+    1,
+    'rgba(0,0,0,0)'
+  );
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, w, h);
+}
+
+
+// ==================================================
+// 30. RENDER GAMEPLAY FRAME
+// ==================================================
+
+function renderGameplay(currentTime) {
+  if (!playW || !playH) return;
+
+  const ctx = playCtx;
+
+  ctx.clearRect(0, 0, playW, playH);
+
+  drawPlayfieldBackground(ctx, playW, playH);
+
+  drawBeatResponse(ctx, playW, playH);
+
+  drawLanes(ctx, playW, playH);
+
+  drawNotes(ctx, currentTime);
+
+  drawHitLine(ctx, playW, playH);
+
+  drawGameplayParticles();
+}
+
+
+// ==================================================
+// 31. COMPLETE GAME
+// ==================================================
+
+function finishGame() {
+  if (!game || game.finished) return;
+
+  game.finished = true;
+  game.playing = false;
+  game.paused = false;
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  stopMusic();
+
+  showResultsScreen();
+}
+
+
+// ==================================================
+// 32. RESULTS SCREEN
+// ==================================================
+
+function showResultsScreen() {
+  if (!game) return;
+
+  const stats = game.stats;
+
+  const accuracy = calculateAccuracy();
+
+  setText(
+    'resultTrack',
+    `${selectedSong.title} · ${difficulties[selectedDifficulty].label}`
+  );
+
+  const resultGrid = $('resultGrid');
+
+  if (!resultGrid) return;
+
+  const values = [
+    ['SCORE', stats.score],
+    ['ACCURACY', accuracy.toFixed(1) + '%'],
+    ['MAX COMBO', stats.maxCombo],
+    ['PERFECT', stats.perfect],
+    ['GREAT', stats.great],
+    ['GOOD', stats.good],
+    ['MISS', stats.miss],
+    ['TOTAL NOTES', stats.totalNotes]
+  ];
+
+  resultGrid.innerHTML = '';
+
+  for (const [label, value] of values) {
+    const item = document.createElement('div');
+
+    item.className = 'result-stat';
+
+    const bold = document.createElement('b');
+    bold.textContent = String(value);
+
+    const small = document.createElement('small');
+    small.textContent = label;
+
+    item.append(bold, small);
+    resultGrid.appendChild(item);
+  }
+
+  $('resultOverlay').classList.remove('hidden');
+}
+
+
+// ==================================================
+// 33. GAME UPDATE
+// ==================================================
+
+function updateGameplay(deltaTime) {
+  if (!game || !game.playing || game.paused) {
+    return;
+  }
+
+  const currentTime = getEffectiveMusicTime();
+
+  updateMissedNotes(currentTime);
+
+  updateGameplayParticles(deltaTime);
+
+  updateGameHUD();
+
+  if (
+    game.stats.totalJudged >= game.stats.totalNotes &&
+    currentTime >= getMusicDuration()
+  ) {
+    finishGame();
+  }
+}
+
+
+// ==================================================
+// 34. MAIN GAME LOOP
+// ==================================================
+
+function gameLoop(timestamp) {
+  if (!game || !game.playing || game.paused) {
+    rafId = 0;
+    return;
+  }
+
+  const deltaTime = lastFrame
+    ? Math.min((timestamp - lastFrame) / 1000, 0.05)
+    : 0;
+
+  lastFrame = timestamp;
+
+  worldTime += deltaTime;
+
+  updateGameplay(deltaTime);
+
+  renderGameplay(getEffectiveMusicTime());
+
+  drawWorld();
+
+  if (game && game.playing && !game.paused) {
+    rafId = requestAnimationFrame(gameLoop);
+  } else {
+    rafId = 0;
+  }
+}
+
+
+// ==================================================
+// 35. START NEW GAME
+// ==================================================
+
+async function startGame() {
+  if (!selectedSong) {
+    throw new Error('Сначала выбери композицию');
+  }
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  stopMusic();
+
+  $('resultOverlay').classList.add('hidden');
+  $('pauseOverlay').classList.add('hidden');
+
+  setText('loadingNote', 'PREPARING GAME...');
+
+  try {
+    await unlockAudio();
+
+    if (
+      !chart.length ||
+      chartInfo.difficulty !== selectedDifficulty
+    ) {
+      await prepareSelectedChart();
+    }
+
+    if (!chart.length) {
+      throw new Error('Не удалось создать музыкальную карту');
+    }
+
+    await resizeAll();
+
+    particles.length = 0;
+
+    game = {
+      notes: prepareGameNotes(chart),
+
+      stats: createGameStats(),
+
+      playing: false,
+      paused: false,
+      finished: false,
+
+      startedAt: 0
+    };
+
+    game.stats.totalNotes = countGameNotes(game.notes);
+
+    game.playing = true;
+    game.startedAt = performance.now();
+
+    setText(
+      'trackHud',
+      `TRACK / ${selectedSong.title.toUpperCase()}`
+    );
+
+    await playMusic(selectedSong, 0);
+
+    setMusicEndCallback(() => {
+      finishGame();
+    });
+
+    lastFrame = 0;
+
+    if (!$('menuScreen').classList.contains('hidden')) {
+      $('menuScreen').classList.add('hidden');
+    }
+
+    $('gameScreen').classList.remove('hidden');
+
+    setText('loadingNote', '');
+
+    updateGameHUD();
+
+    rafId = requestAnimationFrame(gameLoop);
+
+  } catch (error) {
+    console.error('Ошибка запуска игры:', error);
+
+    if (game) {
+      game.playing = false;
+    }
+
+    stopMusic();
+
+    $('menuScreen').classList.remove('hidden');
+
+    setText(
+      'loadingNote',
+      error.message || 'Не удалось запустить композицию'
+    );
+  }
+}
+
+
+// ==================================================
+// 36. PAUSE GAME
+// ==================================================
+
+function pauseGame() {
+  if (!game || !game.playing || game.paused) return;
+
+  game.paused = true;
+
+  pauseMusic();
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  $('pauseOverlay').classList.remove('hidden');
+}
+
+
+// ==================================================
+// 37. RESUME GAME
+// ==================================================
+
+async function resumeGame() {
+  if (!game || !game.paused) return;
+
+  try {
+    await resumeMusic();
+
+    game.paused = false;
+
+    $('pauseOverlay').classList.add('hidden');
+
+    lastFrame = 0;
+
+    rafId = requestAnimationFrame(gameLoop);
+
+  } catch (error) {
+    console.error('Ошибка продолжения игры:', error);
+  }
+}
+
+
+// ==================================================
+// 38. EXIT GAME
+// ==================================================
+
+function exitGame() {
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  stopMusic();
+
+  particles.length = 0;
+
+  if (game) {
+    game.playing = false;
+    game.paused = false;
+    game.finished = true;
+  }
+
+  $('pauseOverlay').classList.add('hidden');
+  $('resultOverlay').classList.add('hidden');
+
+  $('gameScreen').classList.add('hidden');
+  $('menuScreen').classList.remove('hidden');
+
+  setMusicEndCallback(null);
+}
+
+
+// ==================================================
+// 39. RESTART GAME
+// ==================================================
+
+async function restartGame() {
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  stopMusic();
+
+  game = null;
+
+  particles.length = 0;
+
+  $('resultOverlay').classList.add('hidden');
+  $('pauseOverlay').classList.add('hidden');
+
+  await startGame();
+}
+
+
+// ==================================================
+// 40. END OF PART 6
+// ==================================================
+
+// ==================================================
+// NIGHT BEAT — INPUT & VISUAL WORLD ENGINE
+// MULTITOUCH / KEYBOARD / OBSTACLES / ANIMATIONS
+// ==================================================
+
+
+// ==================================================
+// 1. TOUCH INPUT
+// ==================================================
+
+function handleLanePointerDown(event, lane) {
+  event.preventDefault();
+
+  if (!game || !game.playing || game.paused) return;
+
+  if (activePointers.has(event.pointerId)) return;
+
+  activePointers.set(event.pointerId, lane);
+
+  try {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  } catch (error) {}
+
+  const button = event.currentTarget;
+
+  button.classList.add('pressed');
+
+  processLaneInput(lane);
+}
+
+function handleLanePointerUp(event) {
+  event.preventDefault();
+
+  const lane = activePointers.get(event.pointerId);
+
+  if (lane === undefined) return;
+
+  activePointers.delete(event.pointerId);
+
+  releaseLaneButton(lane);
+}
+
+
+// ==================================================
+// 2. CONNECT THREE TOUCH BUTTONS
+// ==================================================
+
+function initializeTouchControls() {
+  const buttons = document.querySelectorAll('.lane-btn');
+
+  buttons.forEach(button => {
+    const lane = Number(button.dataset.lane);
+
+    button.addEventListener('pointerdown', event => {
+      handleLanePointerDown(event, lane);
+    });
+
+    button.addEventListener('pointerup', handleLanePointerUp);
+
+    button.addEventListener('pointercancel', handleLanePointerUp);
+
+    button.addEventListener('lostpointercapture', event => {
+      handleLanePointerUp(event);
+    });
+
+    button.addEventListener('contextmenu', event => {
+      event.preventDefault();
+    });
+  });
+}
+
+
+// ==================================================
+// 3. CLEAR ALL ACTIVE TOUCHES
+// ==================================================
+
+function clearActivePointers() {
+  for (const [pointerId, lane] of activePointers) {
+    releaseLaneButton(lane);
+  }
+
+  activePointers.clear();
+}
+
+
+// ==================================================
+// 4. KEYBOARD INPUT
+// ==================================================
+
+function handleKeyboardDown(event) {
+  const key = event.key.toLowerCase();
+
+  if (key === ' ' || key === 'escape') {
+    event.preventDefault();
+
+    if (key === 'escape') {
+      if (game && game.playing && !game.paused) {
+        pauseGame();
+      }
+    }
+
+    return;
+  }
+
+  if (!(key in keyMap)) return;
+
+  event.preventDefault();
+
+  if (event.repeat) return;
+
+  if (!game || !game.playing || game.paused) return;
+
+  const lane = keyMap[key];
+
+  if (activePointers.has('key-' + key)) return;
+
+  activePointers.set('key-' + key, lane);
+
+  const button = document.querySelector(
+    `.lane-btn[data-lane="${lane}"]`
+  );
+
+  if (button) {
+    button.classList.add('pressed');
+  }
+
+  processLaneInput(lane);
+}
+
+
+// ==================================================
+// 5. KEYBOARD RELEASE
+// ==================================================
+
+function handleKeyboardUp(event) {
+  const key = event.key.toLowerCase();
+
+  if (!(key in keyMap)) return;
+
+  const lane = keyMap[key];
+
+  activePointers.delete('key-' + key);
+
+  releaseLaneButton(lane);
+}
+
+
+// ==================================================
+// 6. INPUT INITIALIZATION
+// ==================================================
+
+function initializeInput() {
+  initializeTouchControls();
+
+  window.addEventListener(
+    'keydown',
+    handleKeyboardDown
+  );
+
+  window.addEventListener(
+    'keyup',
+    handleKeyboardUp
+  );
+
+  window.addEventListener(
+    'blur',
+    clearActivePointers
+  );
+}
+
+
+// ==================================================
+// 7. MUSIC AND GAME VISIBILITY
+// ==================================================
+
+document.addEventListener('visibilitychange', () => {
+  if (
+    document.hidden &&
+    game &&
+    game.playing &&
+    !game.paused
+  ) {
+    pauseGame();
+  }
+});
+
+
+// ==================================================
+// 8. GAMEPLAY RESPONSIVE RESIZE
+// ==================================================
+
+let resizePending = false;
+
+window.addEventListener('resize', () => {
+  if (resizePending) return;
+
+  resizePending = true;
+
+  requestAnimationFrame(() => {
+    resizeAll();
+    resizePending = false;
+
+    if (game && game.playing && !game.paused) {
+      renderGameplay(getEffectiveMusicTime());
+    }
+
+    drawWorld();
+  });
+});
+
+
+// ==================================================
+// 9. WORLD EFFECT INTENSITY
+// ==================================================
+
+function getWorldEffectIntensity() {
+  const values = {
+    easy: 0.12,
+    normal: 0.35,
+    hard: 0.68,
+    impossible: 1
+  };
+
+  return values[selectedDifficulty] || 0.12;
+}
+
+
+// ==================================================
+// 10. DETERMINISTIC VISUAL EVENT TIMING
+// ==================================================
+
+function getScheduledEvent(index, total, duration) {
+  if (!duration || total <= 0) return 0;
+
+  const interval = duration / (total + 1);
+
+  return interval * (index + 1);
+}
+
+function isScheduledEventActive(
+  currentTime,
+  eventTime,
+  windowSeconds = 0.45
+) {
+  return Math.abs(currentTime - eventTime) <= windowSeconds;
+}
+
+
+// ==================================================
+// 11. DRAW FOREGROUND SNOW
+// ==================================================
+
+function drawForegroundSnow(ctx, w, h, time, intensity) {
+  const count = Math.floor(12 + intensity * 110);
+
+  ctx.save();
+
+  for (let i = 0; i < count; i++) {
+    const speed = 25 + (i % 7) * 13 + intensity * 35;
+
+    const x = (
+      (i * 97 + time * speed * 0.65) % (w + 80)
+    ) - 40;
+
+    const y = (
+      (i * 53 + time * speed) % (h + 60)
+    ) - 30;
+
+    const size = 1 + (i % 5) * 0.9;
+
+    ctx.globalAlpha = 0.16 + (i % 5) * 0.1;
+    ctx.fillStyle = '#ffffff';
+
+    if (i % 9 === 0 && intensity > 0.5) {
+      ctx.shadowColor = '#d7ecff';
+      ctx.shadowBlur = 12;
+    } else {
+      ctx.shadowBlur = 0;
+    }
+
+    ctx.beginPath();
+
+    ctx.arc(
+      x + Math.sin(time + i) * 15,
+      y,
+      size,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 12. WINTER WIND EFFECT
+// ==================================================
+
+function drawWindEffect(ctx, w, h, time, intensity) {
+  if (intensity < 0.25) return;
+
+  ctx.save();
+
+  const gust = Math.max(
+    0,
+    Math.sin(time * 1.7)
+  );
+
+  ctx.globalAlpha = gust * intensity * 0.13;
+
+  const gradient = ctx.createLinearGradient(
+    0,
+    0,
+    w,
+    h
+  );
+
+  gradient.addColorStop(0, 'rgba(190,225,255,0)');
+  gradient.addColorStop(.5, 'rgba(220,240,255,.55)');
+  gradient.addColorStop(1, 'rgba(190,225,255,0)');
+
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 2;
+
+  for (let i = 0; i < 10; i++) {
+    const y = ((i * 87 + time * 150) % h);
+
+    ctx.beginPath();
+    ctx.moveTo(-20, y);
+    ctx.lineTo(w * 0.7, y - 25);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 13. DRAW MOVING MICROPHONE STAND
+// ==================================================
+
+function drawForegroundMicrophone(ctx, w, h, time, intensity) {
+  if (intensity < 0.3) return;
+
+  const x = w * (
+    .5 + Math.sin(time * 0.62) * .16 * intensity
+  );
+
+  const baseY = h * .91;
+
+  const angle =
+    Math.sin(time * 1.25) * 0.14 * intensity;
+
+  ctx.save();
+
+  ctx.translate(x, baseY);
+  ctx.rotate(angle);
+
+  // Stand shadow.
+  ctx.fillStyle = 'rgba(0,0,0,.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 45, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Metal tripod.
+  ctx.strokeStyle = '#92989d';
+  ctx.lineWidth = 5;
+
+  ctx.beginPath();
+  ctx.moveTo(0, -h * .52);
+  ctx.lineTo(0, -5);
+
+  ctx.moveTo(0, -5);
+  ctx.lineTo(-34, 0);
+
+  ctx.moveTo(0, -5);
+  ctx.lineTo(34, 0);
+
+  ctx.stroke();
+
+  // Metallic highlight.
+  ctx.strokeStyle = 'rgba(255,255,255,.65)';
+  ctx.lineWidth = 1.4;
+
+  ctx.beginPath();
+  ctx.moveTo(-1, -h * .52);
+  ctx.lineTo(-1, -8);
+  ctx.stroke();
+
+  // Microphone body.
+  ctx.fillStyle = '#292d31';
+  roundedRect(
+    ctx,
+    -8,
+    -h * .56,
+    16,
+    32,
+    7
+  );
+  ctx.fill();
+
+  ctx.strokeStyle = '#c4cbd0';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(-5, -h * .55);
+  ctx.lineTo(5, -h * .55);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 14. CROWD HANDS
+// ==================================================
+
+function drawCrowdHands(ctx, w, h, time, intensity) {
+  const amount = Math.floor(2 + intensity * 8);
+
+  ctx.save();
+
+  for (let i = 0; i < amount; i++) {
+    const side = i % 2 === 0 ? 1 : -1;
+
+    const x = side === 1
+      ? w * (0.08 + (i % 4) * .045)
+      : w * (.92 - (i % 4) * .045);
+
+    const motion =
+      Math.sin(time * 1.3 + i * 1.9) * 22;
+
+    const baseY = h * (.98 + motion / h);
+
+    const height = h * (
+      .13 + (i % 3) * .045
+    );
+
+    ctx.save();
+
+    ctx.translate(x, baseY);
+    ctx.rotate(side * (-0.12 + Math.sin(time + i) * .1));
+
+    ctx.fillStyle = 'rgba(5,5,8,.82)';
+
+    // Forearm.
+    roundedRect(
+      ctx,
+      -9,
+      -height * .45,
+      18,
+      height * .48,
+      8
+    );
+
+    ctx.fill();
+
+    // Palm.
+    ctx.beginPath();
+    ctx.ellipse(
+      0,
+      -height * .55,
+      13,
+      17,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+
+    // Fingers.
+    for (let finger = 0; finger < 4; finger++) {
+      const fx = -9 + finger * 6;
+
+      const fingerLength =
+        height * (.20 + ((finger + i) % 3) * .035);
+
+      roundedRect(
+        ctx,
+        fx,
+        -height * .65 - fingerLength,
+        5,
+        fingerLength,
+        3
+      );
+
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 15. ENDERMAN FOREGROUND ARMS
+// ==================================================
+
+function drawEndermanArms(ctx, w, h, time, intensity) {
+  if (intensity < 0.35) return;
+
+  const wave = Math.sin(time * 1.4);
+
+  const extension = intensity * (
+    .2 + Math.max(0, wave) * .45
+  );
+
+  ctx.save();
+
+  ctx.globalAlpha = 0.5 + intensity * .35;
+
+  ctx.lineCap = 'square';
+
+  // Left arm.
+  ctx.strokeStyle = '#08070e';
+  ctx.lineWidth = 23 + intensity * 15;
+
+  ctx.beginPath();
+  ctx.moveTo(w * .12, h * .12);
+  ctx.lineTo(
+    w * (.23 + extension * .18),
+    h * (.52 + wave * .04)
+  );
+  ctx.stroke();
+
+  // Right arm.
+  ctx.beginPath();
+  ctx.moveTo(w * .88, h * .1);
+  ctx.lineTo(
+    w * (.77 - extension * .18),
+    h * (.52 - wave * .04)
+  );
+  ctx.stroke();
+
+  ctx.shadowColor = '#a64bff';
+  ctx.shadowBlur = 22;
+
+  ctx.strokeStyle = 'rgba(165,76,255,.6)';
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(w * .12, h * .12);
+  ctx.lineTo(
+    w * (.23 + extension * .18),
+    h * (.52 + wave * .04)
+  );
+
+  ctx.moveTo(w * .88, h * .1);
+  ctx.lineTo(
+    w * (.77 - extension * .18),
+    h * (.52 - wave * .04)
+  );
+
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 16. ENDERMAN TELEPORT EVENTS
+// ==================================================
+
+function drawEndermanTeleportFlash(ctx, w, h, time) {
+  if (!game || !game.playing) return;
+  if (selectedDifficulty !== 'impossible') return;
+
+  const duration = getMusicDuration();
+
+  for (let i = 0; i < 7; i++) {
+    const eventTime = getScheduledEvent(
+      i,
+      7,
+      duration
+    );
+
+    if (!isScheduledEventActive(time, eventTime, .18)) {
+      continue;
+    }
+
+    const distance = Math.abs(time - eventTime);
+    const alpha = clamp(1 - distance / .18, 0, 1);
+
+    ctx.save();
+
+    ctx.globalAlpha = alpha * .65;
+
+    ctx.strokeStyle = '#c68cff';
+    ctx.lineWidth = 5;
+
+    ctx.shadowColor = '#a64cff';
+    ctx.shadowBlur = 35;
+
+    const x = w * (.25 + (i % 3) * .25);
+    const y = h * (.25 + (i % 2) * .24);
+
+    ctx.beginPath();
+    ctx.arc(
+      x,
+      y,
+      18 + alpha * 60,
+      0,
+      Math.PI * 2
+    );
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+
+// ==================================================
+// 17. HARD MODE PIXEL EXPLOSIONS
+// ==================================================
+
+function drawEndermanExplosions(ctx, w, h, time) {
+  if (!game || !game.playing) return;
+  if (selectedDifficulty !== 'hard') return;
+
+  const duration = getMusicDuration();
+
+  for (let i = 0; i < 10; i++) {
+    const eventTime = getScheduledEvent(
+      i,
+      10,
+      duration
+    );
+
+    if (!isScheduledEventActive(time, eventTime, .24)) {
+      continue;
+    }
+
+    const distance = Math.abs(time - eventTime);
+    const alpha = clamp(1 - distance / .24, 0, 1);
+
+    const centerX = w * (
+      .2 + ((i * 7) % 6) * .12
+    );
+
+    const centerY = h * (
+      .25 + ((i * 3) % 4) * .12
+    );
+
+    ctx.save();
+
+    ctx.globalAlpha = alpha * .75;
+
+    ctx.fillStyle = '#dab6ff';
+    ctx.fillRect(
+      centerX - 20,
+      centerY - 20,
+      40,
+      40
+    );
+
+    ctx.fillStyle = '#9b4cff';
+
+    for (let j = 0; j < 12; j++) {
+      const angle = j * Math.PI / 6;
+
+      const radius = 30 + alpha * 35;
+
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius;
+
+      ctx.fillRect(x, y, 7, 7);
+    }
+
+    ctx.restore();
+  }
+}
+
+
+// ==================================================
+// 18. ABSTRACT GEOMETRIC OBSTACLES
+// ==================================================
+
+function drawAbstractObstacles(ctx, w, h, time, intensity) {
+  if (intensity < .35) return;
+
+  const count = Math.floor(2 + intensity * 5);
+
+  ctx.save();
+
+  for (let i = 0; i < count; i++) {
+    const angle = time * (.3 + i * .08) + i * 1.7;
+
+    const x = w * (
+      .5 + Math.cos(angle) * (.2 + i * .025)
+    );
+
+    const y = h * (
+      .5 + Math.sin(angle * 1.2) * .22
+    );
+
+    const size = 12 + i * 8;
+
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const gradient = ctx.createLinearGradient(
+      -size,
+      -size,
+      size,
+      size
+    );
+
+    gradient.addColorStop(0, 'rgba(255,255,255,.7)');
+    gradient.addColorStop(1, 'rgba(70,70,70,.15)');
+
+    ctx.fillStyle = gradient;
+    ctx.strokeStyle = 'rgba(255,255,255,.65)';
+
+    ctx.lineWidth = 1.5;
+
+    polygon(ctx, [
+      [-size, -size],
+      [size, -size * .4],
+      [size * .7, size],
+      [-size * .8, size * .5]
+    ]);
+
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+
+// ==================================================
+// 19. IMPOSSIBLE ABSTRACT LIGHT EVENTS
+// ==================================================
+
+function drawAbstractStrongEvents(ctx, w, h, time) {
+  if (!game || !game.playing) return;
+  if (selectedDifficulty !== 'impossible') return;
+
+  const duration = getMusicDuration();
+
+  for (let i = 0; i < 5; i++) {
+    const eventTime = getScheduledEvent(
+      i,
+      5,
+      duration
+    );
+
+    if (!isScheduledEventActive(time, eventTime, .32)) {
+      continue;
+    }
+
+    const distance = Math.abs(time - eventTime);
+    const alpha = clamp(1 - distance / .32, 0, 1);
+
+    ctx.save();
+
+    ctx.globalAlpha = alpha * .45;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.restore();
+  }
+}
+
+
+// ==================================================
+// 20. APPLY GAMEPLAY VISUAL OBSTACLES
+// ==================================================
+
+function drawGameplayObstacles(ctx, currentTime) {
+  if (!game || !game.playing) return;
+
+  const world = worldFor();
+  const intensity = getWorldEffectIntensity();
+
+  if (world === 'winter') {
+    drawForegroundSnow(
+      ctx,
+      playW,
+      playH,
+      currentTime,
+      intensity
+    );
+
+    drawWindEffect(
+      ctx,
+      playW,
+      playH,
+      currentTime,
+      intensity
+    );
+
+  } else if (world === 'stage') {
+    drawCrowdHands(
+      ctx,
+      playW,
+      playH,
+      currentTime,
+      intensity
+    );
+
+    drawForegroundMicrophone(
+      ctx,
+      playW,
+      playH,
+      currentTime,
+      intensity
+    );
+
+  } else if (world === 'end') {
+    drawEndermanArms(
+      ctx,
+      playW,
+      playH,
+      currentTime,
+      intensity
+    );
+
+    drawEndermanTeleportFlash(
+      ctx,
+      playW,
+      playH,
+      currentTime
+    );
+
+    drawEndermanExplosions(
+      ctx,
+      playW,
+      playH,
+      currentTime
+    );
+
+  } else if (world === 'abstract') {
+    drawAbstractObstacles(
+      ctx,
+      playW,
+      playH,
+      currentTime,
+      intensity
+    );
+
+    drawAbstractStrongEvents(
+      ctx,
+      playW,
+      playH,
+      currentTime
+    );
+  }
+}
+
+
+// ==================================================
+// 21. ADD FOREGROUND OBSTACLES TO GAME RENDER
+// ==================================================
+
+const originalRenderGameplay = renderGameplay;
+
+renderGameplay = function(currentTime) {
+  originalRenderGameplay(currentTime);
+
+  drawGameplayObstacles(
+    playCtx,
+    currentTime
+  );
+};
+
+
+// ==================================================
+// 22. AMBIENT MENU ANIMATION
+// ==================================================
+
+let ambientFrameId = 0;
+let ambientLastFrame = 0;
+
+function ambientAnimationLoop(timestamp) {
+  // Stop the menu loop when gameplay starts.
+  if (game && game.playing) {
+    ambientFrameId = 0;
+    return;
+  }
+
+  const delta = ambientLastFrame
+    ? Math.min((timestamp - ambientLastFrame) / 1000, .05)
+    : 0;
+
+  ambientLastFrame = timestamp;
+
+  worldTime += delta;
+
+  drawWorld();
+
+  if (fxCtx && worldW && worldH) {
+    fxCtx.clearRect(0, 0, worldW, worldH);
+
+    if (worldFor() === 'winter') {
+      drawForegroundSnow(
+        fxCtx,
+        worldW,
+        worldH,
+        worldTime,
+        .22
+      );
+    }
+  }
+
+  ambientFrameId =
+    requestAnimationFrame(ambientAnimationLoop);
+}
+
+
+// ==================================================
+// 23. START AMBIENT ANIMATION
+// ==================================================
+
+function startAmbientLoop() {
+  if (ambientFrameId) return;
+
+  ambientLastFrame = 0;
+
+  ambientFrameId =
+    requestAnimationFrame(ambientAnimationLoop);
+}
+
+
+// ==================================================
+// 24. STOP AMBIENT ANIMATION
+// ==================================================
+
+function stopAmbientLoop() {
+  if (!ambientFrameId) return;
+
+  cancelAnimationFrame(ambientFrameId);
+
+  ambientFrameId = 0;
+  ambientLastFrame = 0;
+}
+
+
+// ==================================================
+// 25. PREVIEW WORLD WHEN SELECTING TRACK
+// ==================================================
+
+function refreshWorldPreview() {
+  drawWorld();
+
+  if (!game || !game.playing) {
+    startAmbientLoop();
+  }
+}
+
+
+// ==================================================
+// 26. END OF PART 7
+// ==================================================
+
+// ==================================================
+// NIGHT BEAT — FINAL INTEGRATION
+// MENU / SETTINGS / INITIALIZATION / FINAL HTML
+// ==================================================
+
+
+// ==================================================
+// 1. FIX MISS COUNTER
+// ==================================================
+
+// The original miss handler increments totalNotes.
+// The total was already counted when the game started.
+// Restore the original total after each miss.
+
+const originalRegisterMiss = registerMiss;
+
+registerMiss = function(event, lane) {
+  if (!game || !game.stats) return;
+
+  const originalTotal = game.stats.totalNotes;
+
+  originalRegisterMiss(event, lane);
+
+  if (game && game.stats) {
+    game.stats.totalNotes = originalTotal;
+  }
+};
+
+
+// ==================================================
+// 2. FIX TRACK END
+// ==================================================
+
+// Any remaining notes become misses when the track ends.
+
+const originalFinishGame = finishGame;
+
+finishGame = function() {
+  if (game && !game.finished) {
+    updateMissedNotes(Infinity);
+  }
+
+  originalFinishGame();
+};
+
+
+// ==================================================
+// 3. RENDER MUSIC CARDS
+// ==================================================
+
+function renderSongCards() {
+  const grid = $('songGrid');
+
+  if (!grid) return;
+
+  grid.innerHTML = '';
+
+  songs.forEach((song, index) => {
+    const button = document.createElement('button');
+
+    button.className = 'song-card';
+    button.type = 'button';
+
+    button.dataset.song = song.id;
+
+    button.style.setProperty(
+      '--song-glow',
+      song.glow
+    );
+
+    const isAvailable = available.get(song.id);
+
+    button.disabled = isAvailable === false;
+
+    const number = document.createElement('span');
+    number.className = 'song-index';
+    number.textContent =
+      `TRACK 0${index + 1}`;
+
+    const title = document.createElement('span');
+    title.className = 'song-name';
+    title.textContent = song.title;
+
+    const artist = document.createElement('span');
+    artist.className = 'song-artist';
+    artist.textContent = song.artist;
+
+    const status = document.createElement('span');
+    status.className = 'song-status';
+
+    if (isAvailable === false) {
+      status.textContent = 'КОМПОЗИЦИЯ ЕЩЁ НЕ ДОБАВЛЕНА';
+    } else if (isAvailable === true) {
+      status.textContent = 'READY TO PLAY';
+    } else {
+      status.textContent = 'ПРОВЕРКА ФАЙЛА...';
+    }
+
+    button.append(
+      number,
+      title,
+      artist,
+      status
+    );
+
+    button.addEventListener('click', () => {
+      if (button.disabled) return;
+
+      selectSong(song);
+    });
+
+    grid.appendChild(button);
+  });
+
+  updateSongCardSelection();
+}
+
+
+// ==================================================
+// 4. UPDATE SELECTED SONG CARD
+// ==================================================
+
+function updateSongCardSelection() {
+  document.querySelectorAll('.song-card').forEach(button => {
+    button.classList.toggle(
+      'selected',
+      button.dataset.song === selectedSong.id
+    );
+  });
+}
+
+
+// ==================================================
+// 5. SELECT SONG
+// ==================================================
+
+function selectSong(song) {
+  if (!song) return;
+
+  if (available.get(song.id) === false) {
+    return;
+  }
+
+  selectedSong = song;
+
+  chart = [];
+
+  chartInfo = {
+    bpm: null,
+    duration: 0,
+    noteCount: 0,
+    notesPerMinute: 0,
+    speed: difficulties[selectedDifficulty].speed,
+    window: difficulties[selectedDifficulty].window,
+    difficulty: selectedDifficulty,
+    sourceOnsets: 0
+  };
+
+  updateSongCardSelection();
+
+  updateSongMeta();
+
+  updateStartButton();
+
+  refreshWorldPreview();
+
+  setText('loadingNote', '');
+
+  const status = available.get(song.id);
+
+  if (status === true) {
+    setText('availability', 'Композиция доступна для запуска');
+  }
+}
+
+
+// ==================================================
+// 6. UPDATE SONG INFORMATION
+// ==================================================
+
+function updateSongMeta() {
+  const container = $('songMeta');
+
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  const buffer = musicBufferCache.get(selectedSong.id);
+
+  const duration = buffer
+    ? formatTime(buffer.duration)
+    : 'Определяется при анализе';
+
+  const items = [
+    `TRACK: ${selectedSong.title}`,
+    `ARTIST: ${selectedSong.artist}`,
+    `WORLD: ${selectedSong.world.toUpperCase()}`,
+    `DURATION: ${duration}`,
+    `DIFFICULTY: ${difficulties[selectedDifficulty].label}`
+  ];
+
+  items.forEach(text => {
+    const chip = document.createElement('span');
+
+    chip.className = 'meta-chip';
+    chip.textContent = text;
+
+    container.appendChild(chip);
+  });
+}
+
+
+// ==================================================
+// 7. UPDATE START BUTTON
+// ==================================================
+
+function updateStartButton() {
+  const button = $('startButton');
+
+  if (!button) return;
+
+  const isAvailable = available.get(selectedSong.id);
+
+  button.disabled = isAvailable !== true;
+
+  if (isAvailable === false) {
+    button.textContent = 'TRACK UNAVAILABLE';
+  } else {
+    button.textContent = 'START EXPERIENCE';
+  }
+}
+
+
+// ==================================================
+// 8. UPDATE DIFFICULTY BUTTONS
+// ==================================================
+
+function updateDifficultyButtons() {
+  document.querySelectorAll('.diff-btn').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.diff === selectedDifficulty
+    );
+  });
+}
+
+
+// ==================================================
+// 9. SELECT DIFFICULTY
+// ==================================================
+
+function selectDifficulty(id) {
+  if (!difficulties[id]) return;
+
+  selectedDifficulty = id;
+
+  chart = [];
+
+  chartInfo = {
+    bpm: null,
+    duration: 0,
+    noteCount: 0,
+    notesPerMinute: 0,
+    speed: difficulties[id].speed,
+    window: difficulties[id].window,
+    difficulty: id,
+    sourceOnsets: 0
+  };
+
+  updateDifficultyButtons();
+
+  updateSongMeta();
+
+  updateStartButton();
+
+  refreshWorldPreview();
+}
+
+
+// ==================================================
+// 10. VOLUME CONTROL
+// ==================================================
+
+function initializeVolumeControls() {
+  const musicSlider = $('musicVolume');
+  const sfxSlider = $('sfxVolume');
+
+  if (musicSlider) {
+    musicSlider.addEventListener('input', () => {
+      const value = Number(musicSlider.value);
+
+      setMusicVolume(value / 100);
+
+      setText('musicVolumeValue', String(value));
+    });
+  }
+
+  if (sfxSlider) {
+    sfxSlider.addEventListener('input', () => {
+      const value = Number(sfxSlider.value);
+
+      setSfxVolume(value / 100);
+
+      setText('sfxVolumeValue', String(value));
+    });
+  }
+}
+
+
+// ==================================================
+// 11. CALIBRATION CONTROL
+// ==================================================
+
+function initializeCalibration() {
+  const slider = $('calibration');
+  const value = $('calibrationValue');
+  const hint = $('calibrationHint');
+
+  if (!slider) return;
+
+  function updateCalibration() {
+    const offset = Number(slider.value);
+
+    if (value) {
+      value.textContent = String(offset);
+    }
+
+    if (hint) {
+      hint.textContent =
+        `CALIBRATION: ${offset} MS`;
+    }
+  }
+
+  slider.addEventListener('input', updateCalibration);
+
+  if (hint) {
+    hint.addEventListener('click', async () => {
+      await unlockAudio();
+
+      playTone({
+        frequency: 660,
+        endFrequency: 660,
+        duration: 0.08,
+        type: 'sine',
+        volume: 0.15
+      });
+    });
+  }
+
+  updateCalibration();
+}
+
+
+// ==================================================
+// 12. INITIALIZE DIFFICULTY SELECTOR
+// ==================================================
+
+function initializeDifficultySelector() {
+  const grid = $('difficultyGrid');
+
+  if (!grid) return;
+
+  grid.addEventListener('click', event => {
+    const button = event.target.closest('.diff-btn');
+
+    if (!button) return;
+
+    selectDifficulty(button.dataset.diff);
+  });
+
+  updateDifficultyButtons();
+}
+
+
+// ==================================================
+// 13. CHECK MUSIC AVAILABILITY
+// ==================================================
+
+async function initializeMusicLibrary() {
+  setText(
+    'availability',
+    'Проверяю музыкальные файлы...'
+  );
+
+  renderSongCards();
+
+  const results = await checkMusicFiles();
+
+  const availableCount = results.filter(
+    item => item.available
+  ).length;
+
+  renderSongCards();
+
+  updateStartButton();
+
+  updateSongMeta();
+
+  if (availableCount === 0) {
+    setText(
+      'availability',
+      'Музыка не найдена. Добавь четыре MP3 в папку music.'
+    );
+
+    setText(
+      'loadingNote',
+      'Проверь названия файлов и относительные пути.'
+    );
+
+  } else {
+    setText(
+      'availability',
+      `Доступно композиций: ${availableCount} из ${songs.length}`
+    );
+
+    setText('loadingNote', '');
+  }
+
+  return results;
+}
+
+
+// ==================================================
+// 14. START BUTTON
+// ==================================================
+
+function initializeStartButton() {
+  $('startButton').addEventListener('click', async () => {
+    if ($('startButton').disabled) return;
+
+    $('startButton').disabled = true;
+
+    setText('loadingNote', 'PREPARING YOUR WORLD...');
+
+    try {
+      await startGame();
+
+    } finally {
+      updateStartButton();
+    }
+  });
+}
+
+
+// ==================================================
+// 15. GAME BUTTONS
+// ==================================================
+
+function initializeGameButtons() {
+  $('pauseButton').addEventListener('click', () => {
+    if (!game) return;
+
+    if (game.paused) {
+      resumeGame();
+    } else {
+      pauseGame();
+    }
+  });
+
+  $('resumeButton').addEventListener('click', () => {
+    resumeGame();
+  });
+
+  $('exitButton').addEventListener('click', () => {
+    exitGame();
+
+    startAmbientLoop();
+  });
+
+  $('pauseExitButton').addEventListener('click', () => {
+    exitGame();
+
+    startAmbientLoop();
+  });
+
+  $('menuButton').addEventListener('click', () => {
+    exitGame();
+
+    startAmbientLoop();
+  });
+
+  $('restartButton').addEventListener('click', async () => {
+    $('restartButton').disabled = true;
+
+    try {
+      await restartGame();
+
+    } finally {
+      $('restartButton').disabled = false;
+    }
+  });
+}
+
+
+// ==================================================
+// 16. PREVENT ACCIDENTAL PAGE SCROLLING
+// ==================================================
+
+function initializeMobileBehavior() {
+  document.addEventListener('contextmenu', event => {
+    if (
+      event.target.closest('.lane-btn') ||
+      event.target.closest('.song-card')
+    ) {
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener('gesturestart', event => {
+    if (event.target.closest('#app')) {
+      event.preventDefault();
+    }
+  });
+
+  document.addEventListener('touchmove', event => {
+    if (event.target.closest('.lane-controls')) {
+      event.preventDefault();
+    }
+  }, {
+    passive: false
+  });
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      resizeAll();
+
+      drawWorld();
+
+      if (game && game.playing && !game.paused) {
+        renderGameplay(getEffectiveMusicTime());
+      }
+    }, 200);
+  });
+}
+
+
+// ==================================================
+// 17. CLEANUP WHEN LEAVING PAGE
+// ==================================================
+
+window.addEventListener('pagehide', () => {
+  stopAmbientLoop();
+
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  stopMusic();
+
+  clearActivePointers();
+});
+
+
+// ==================================================
+// 18. FULL APPLICATION INITIALIZATION
+// ==================================================
+
+async function initializeApp() {
+  try {
+    resizeAll();
+
+    initializeInput();
+
+    initializeVolumeControls();
+
+    initializeCalibration();
+
+    initializeDifficultySelector();
+
+    initializeStartButton();
+
+    initializeGameButtons();
+
+    initializeMobileBehavior();
+
+    renderSongCards();
+
+    updateSongMeta();
+
+    updateStartButton();
+
+    refreshWorldPreview();
+
+    startAmbientLoop();
+
+    await initializeMusicLibrary();
+
+    updateSongMeta();
+
+    updateStartButton();
+
+    console.log('NIGHT BEAT 🦉🐍 initialized');
+
+  } catch (error) {
+    console.error(
+      'NIGHT BEAT initialization error:',
+      error
+    );
+
+    setText(
+      'availability',
+      'Ошибка инициализации. Проверь консоль браузера.'
+    );
+  }
+}
+
+
+// ==================================================
+// 19. START APPLICATION
+// ==================================================
+
+if (document.readyState === 'loading') {
+  document.addEventListener(
+    'DOMContentLoaded',
+    initializeApp,
+    { once: true }
+  );
+} else {
+  initializeApp();
+}
+
+
+// ==================================================
+// END OF NIGHT BEAT APPLICATION
+// ==================================================
+
+})();
+</script>
+</body>
+</html>
